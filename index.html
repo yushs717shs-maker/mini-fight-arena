@@ -156,7 +156,7 @@ function wave(g){for(let lane=0;lane<3;lane++)for(let i=0;i<2;i++){if(g.friendMi
 function tick(dt){
  if(!game||game.over)return;
  const g=game,f=dt/16.67;g.wave+=dt;if(g.wave>=20000){g.wave-=20000;wave(g)}g.minions=g.minions.filter(m=>m.hp>0);g.friendMinions=g.friendMinions.filter(m=>m.hp>0);g.feed=g.feed.filter(v=>v.until>performance.now());$('killfeed').replaceChildren(...g.feed.slice(-5).map(v=>{let el=document.createElement('div');el.textContent=v.text;el.style.cssText='background:#101b29e8;color:'+(v.red?'#ff9292':'#9edcff')+';padding:7px;margin:3px;border:1px solid #9b875c;border-radius:4px';return el}));
- g.cd=Math.max(0,g.cd-f);g.qcd=Math.max(0,g.qcd-f);g.wcd=Math.max(0,g.wcd-f);g.ecd=Math.max(0,g.ecd-f);g.rcd=Math.max(0,g.rcd-f);
+ g.cd=Math.max(0,g.cd-f*1.3);g.qcd=Math.max(0,g.qcd-f);g.wcd=Math.max(0,g.wcd-f);g.ecd=Math.max(0,g.ecd-f);g.rcd=Math.max(0,g.rcd-f);
  g.playerSwing=Math.max(0,(g.playerSwing||0)-dt/1000);
  g.hitFlash=Math.max(0,(g.hitFlash||0)-dt/1000);
  [...g.allies,...g.enemies].forEach(u=>{u.atk=Math.max(0,(u.atk||0)-dt/1000);u.hitFlash=Math.max(0,(u.hitFlash||0)-dt/1000)});
@@ -179,7 +179,7 @@ function tick(dt){
  // 아군 챔피언: 적 챔피언을 최우선 공격, 없으면 적 미니언, 마지막으로 적 성 공략
  g.allies.forEach(a=>{
   if(a.hp<=0){a.respawn-=f;if(a.respawn<=0){a.hp=a.max;a.deadShown=false;a.x=190+Math.random()*100;a.y=1710+Math.random()*100}return}
-  a.cd-=f;
+  a.cd-=f*1.3;
   const enemyHeroes=g.enemies.filter(z=>z.hp>0);
   const enemyMinions=g.minions.filter(z=>z.hp>0);
   const target=enemyHeroes.sort((x,y)=>dist(a,x)-dist(a,y))[0]||enemyMinions.sort((x,y)=>dist(a,x)-dist(a,y))[0];
@@ -202,7 +202,7 @@ function tick(dt){
  // 적 챔피언: 아군 챔피언을 먼저 노리고, 그 다음 플레이어와 아군 미니언을 공격
  g.enemies.forEach(e=>{
   if(e.hp<=0){e.respawn-=f;if(e.respawn<=0){e.hp=e.max;e.deadShown=false;e.paid=false;e.x=2940+Math.random()*100;e.y=310+Math.random()*100}return}
-  e.cd-=f;
+  e.cd-=f*1.3;
   const friendHeroes=[...g.allies.filter(a=>a.hp>0),...(g.hp>0?[{x:g.x,y:g.y,hp:g.hp,player:true}]:[])];
   const target=friendHeroes.sort((a,b)=>dist(e,a)-dist(e,b))[0]||g.friendMinions.filter(m=>m.hp>0).sort((a,b)=>dist(e,a)-dist(e,b))[0];
   if(!target){const d=moveToward(e,{x:210,y:1890},1.2,f);if(d<e.c.range+80&&e.cd<=0){g.allyCastle=Math.max(0,g.allyCastle-e.c.dmg*.3);e.cd=60}return;}
@@ -416,4 +416,4 @@ $('reset').onclick=()=>{if(confirm('랭킹 기록을 초기화할까?')){profile
 function loop(t){let dt=Math.min(40,t-last||16);last=t;tick(dt);requestAnimationFrame(loop)}
 showRank();draw();requestAnimationFrame(loop);
 })();
-</script></body></html>
+</script><a href="pvp.html" style="position:fixed;top:12px;right:12px;z-index:9999;background:#284c80;color:white;padding:12px;border-radius:8px">온라인 멀티플레이</a></body></html>
