@@ -72,6 +72,8 @@ function start(champ){
   {x:4760,y:1200,team:'red',hp:520,max:520,cd:0},
   {x:3840,y:1800,team:'red',hp:520,max:520,cd:0}
  ]};
+ const clearTower32=(x,y)=>x>120&&x<VW-120&&y>120&&y<VH-120&&walls.every(([a,b,w,h])=>x+110<a||x-110>a+w||y+110<b||y-110>b+h);
+ for(const t of game.towers){if(clearTower32(t.x,t.y))continue;const ox=t.x,oy=t.y;let found=false;for(let radius=25;radius<=Math.max(VW,VH)&&!found;radius+=25){for(let k=0;k<32;k++){const angle=k*Math.PI/16,x=ox+Math.cos(angle)*radius,y=oy+Math.sin(angle)*radius;if(clearTower32(x,y)&&game.towers.every(other=>other===t||Math.hypot(other.x-x,other.y-y)>220)){t.x=x;t.y=y;found=true;break}}}}
  $('reviveNotice').style.display='none';chatBox.style.display='block';$('teamChatLog').replaceChildren();game.order='spread';game.nextChat=performance.now()+10000;game.wave=0;game.feed=[];$("killfeed").replaceChildren();wave(game);game.started=performance.now()+5000;game.ended=null;game.readyAt=game.started;freeCam26=false;drag26=null;zoom31=1;game.nick=nick26.value.trim()||'플레이어';try{localStorage.setItem('arenaNick',game.nick)}catch(e){};game.allies.forEach((a,i)=>a.nick=['푸른별','바람','루나','새벽'][i]||'아군 AI '+(i+1));game.enemies.forEach((a,i)=>a.nick=['붉은달','폭풍','노바','그림자','유성'][i]||'상대 AI '+(i+1));showIntro26();
  $("teamList").replaceChildren();game.allies.forEach((a,i)=>{let row=document.createElement("div");row.className="allyrow";row.append(portrait(a.c));let info=document.createElement("div");info.innerHTML=a.c.name+' <span id="allyhp'+i+'"></span><div class="bar"><div class="fill" id="allybar'+i+'"></div></div>';row.append(info);$("teamList").append(row)});
  game.jungle=[
