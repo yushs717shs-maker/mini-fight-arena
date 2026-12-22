@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-operator-03 -->
+<!-- ARENA_BUILD:20261222-operator-04 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -452,7 +452,7 @@ showRank();draw();requestAnimationFrame(loop);
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);let installPrompt;const installButton=document.createElement('button');installButton.textContent='📲 무료 앱 설치';installButton.style.cssText='padding:10px 16px;border-radius:10px;background:#e8c77d;color:#07131d;font-weight:bold';document.querySelector('header').appendChild(installButton);window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});installButton.onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else alert('Chrome 메뉴(⋮)에서 앱 설치 또는 홈 화면에 추가를 선택하세요. iPhone은 Safari 공유 메뉴에서 홈 화면에 추가를 선택하세요.');};window.addEventListener('appinstalled',()=>installButton.hidden=true);if(matchMedia('(display-mode: standalone)').matches)installButton.hidden=true;</script>
 <script type="module">
 const panel=document.createElement('div');panel.className='panel';
-panel.innerHTML='<h2>🌍 온라인 랭킹 TOP 50</h2><p class="muted">닉네임 옆에 현재 티어 문양이 표시됩니다.</p><p>참가하면 자동 생성된 게임 별명과 점수가 다른 참가자에게 공개됩니다. 실명은 사용하지 않습니다.</p><button id="joinRank38">랭킹 참가 / 새로고침</button> <button id="showUid38">내 계정 UID 확인</button> <button id="stopRank38">점수 공유 중지</button><p id="rankStatus38" role="status">아직 연결하지 않았습니다.</p><ol id="rankRows38"></ol>';
+panel.innerHTML='<h2>🌍 온라인 랭킹 TOP 50</h2><p class="muted">닉네임 옆에 현재 티어 문양이 표시됩니다.</p><p>참가하면 자동 생성된 게임 별명과 점수가 다른 참가자에게 공개됩니다. 실명은 사용하지 않습니다.</p><button id="joinRank38">랭킹 참가 / 새로고침</button> <button id="stopRank38">점수 공유 중지</button><p id="rankStatus38" role="status">아직 연결하지 않았습니다.</p><ol id="rankRows38"></ol>';
 document.getElementById('rank').append(panel);
 const status=document.getElementById('rankStatus38'),rows=document.getElementById('rankRows38'),join=document.getElementById('joinRank38');
 let enabled=true,api=null,busy=false,rerun=false,pendingScore;
@@ -483,7 +483,7 @@ async function sync(score){
  await c.setDoc(c.doc(db,'rankings',uid),{nickname,score:Math.max(0,Math.min(100000,Math.floor(currentScore)))});
  const snap=await c.getDocs(c.query(c.collection(db,'rankings'),c.orderBy('score','desc'),c.limit(50)));
  rows.replaceChildren();
- snap.forEach(d=>{const v=d.data(),li=document.createElement('li');const score=Math.max(0,Number(v.score)||0),tierIndex=Math.max(0,Math.min(rankTiers.length-1,Math.floor(score/400))),tierData=rankTiers[tierIndex]||rankTiers[0],division=['IV','III','II','I'][Math.floor(score/100)%4],tierName=tierData[0]+(tierIndex<7?' '+division:'');li.style.display='flex';li.style.alignItems='center';li.style.gap='10px';li.style.padding='6px 2px';const who=document.createElement('span');const isOperator=d.id===uid&&String(v.nickname||'').trim()==='운영자';who.textContent=(d.id===uid?'나 · ':'')+String(v.nickname||'닉네임 미설정');if(isOperator){who.style.cssText='color:#ffe66d;font-weight:1000;text-shadow:0 0 5px #ffd700,0 0 12px #ffb700,0 0 22px #ff8c00';const badge=document.createElement('span');badge.textContent='👑 운영자';badge.style.cssText='margin-left:7px;padding:3px 7px;border:1px solid #ffd700;border-radius:7px;color:#fff2a6;background:linear-gradient(90deg,#493000,#9b6b00);font-size:12px;font-weight:900;text-shadow:0 0 7px #ffd700';who.append(badge)}const emblem=document.createElement('span');emblem.textContent=tierData[1];emblem.title=tierName;emblem.setAttribute('aria-label',tierName);emblem.style.fontSize='1.35em';const tier=document.createElement('b');tier.textContent=tierName;li.append(who,emblem,tier);rows.append(li)});
+ snap.forEach(d=>{const v=d.data(),li=document.createElement('li');const score=Math.max(0,Number(v.score)||0),tierIndex=Math.max(0,Math.min(rankTiers.length-1,Math.floor(score/400))),tierData=rankTiers[tierIndex]||rankTiers[0],division=['IV','III','II','I'][Math.floor(score/100)%4],isChallenger=d.id==='FnuRa48kiAYgPAtmqr8FfrjqB4c2',tierName=isChallenger?'챌린저':tierData[0]+(tierIndex<7?' '+division:'');li.style.display='flex';li.style.alignItems='center';li.style.gap='10px';li.style.padding='6px 2px';const who=document.createElement('span');const isOperator=isChallenger;who.textContent=(d.id===uid?'나 · ':'')+String(v.nickname||'닉네임 미설정');if(isOperator){who.style.cssText='color:#ffe66d;font-weight:1000;text-shadow:0 0 5px #ffd700,0 0 12px #ffb700,0 0 22px #ff8c00';const badge=document.createElement('span');badge.textContent='👑 운영자';badge.style.cssText='margin-left:7px;padding:3px 7px;border:1px solid #ffd700;border-radius:7px;color:#fff2a6;background:linear-gradient(90deg,#493000,#9b6b00);font-size:12px;font-weight:900;text-shadow:0 0 7px #ffd700';who.append(badge)}const emblem=document.createElement('span');emblem.textContent=isChallenger?'🏆':tierData[1];emblem.title=tierName;emblem.setAttribute('aria-label',tierName);emblem.style.fontSize='1.35em';const tier=document.createElement('b');tier.textContent=tierName;li.append(who,emblem,tier);rows.append(li)});
  status.textContent=snap.empty?'아직 등록된 전적이 없습니다.':'실제 등록 전적 · 내 별명: '+nickname;
  }catch(e){console.error('Arena ranking error:',e);const detail=String(e.stack||e.message||e.code||'원인 확인 불가').replace(/\s+/g,' ').slice(0,420);status.textContent='랭킹 연결 실패: '+detail;}
  finally{busy=false;join.disabled=false;if(rerun&&enabled){const next=pendingScore;rerun=false;pendingScore=undefined;sync(next)}}
@@ -492,7 +492,7 @@ join.onclick=()=>{let p={};try{p=JSON.parse(localStorage.getItem('arena5rank')||
 document.getElementById('stopRank38').onclick=()=>{enabled=false;localStorage.removeItem('rankShare38');status.textContent='앞으로 점수를 공유하지 않습니다. 기존 등록 기록은 관리자에게 삭제 요청할 수 있습니다.';rows.replaceChildren()};
 window.addEventListener('arenaRankFinished',e=>sync(Number(e.detail.score)));
 document.getElementById('rankTab').addEventListener('click',()=>sync());
-document.getElementById('showUid38').addEventListener('click',async()=>{const b=document.getElementById('showUid38');b.disabled=true;status.textContent='계정 확인 중…';try{const {uid}=await connect();status.textContent='내 계정 UID: '+uid+' (이 줄을 복사해서 보내줘)';}catch(e){status.textContent='UID 확인 실패: '+(e?.message||e);}finally{b.disabled=false;}});
+
 document.getElementById('nickname26').addEventListener('input',()=>{const field=document.getElementById('nickname26'),n=field.value.trim(),reserved=['운영자','제작자','관리자'].some(word=>n.toLowerCase().includes(word));if(reserved&&n!=='운영자'){field.setCustomValidity('이 닉네임은 운영자만 쓸수있습니다');field.reportValidity();status.textContent='이 닉네임은 운영자만 쓸수있습니다';return;}field.setCustomValidity('');if(n){localStorage.setItem('arenaNick',n);sync()}});
 let initialProfile={};try{initialProfile=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}
 sync(Number(initialProfile.lp)||0);
@@ -500,7 +500,7 @@ sync(Number(initialProfile.lp)||0);
 </script>
 <script>
 (()=>{
- const localBuild='20261222-operator-03';
+ const localBuild='20261222-operator-04';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
