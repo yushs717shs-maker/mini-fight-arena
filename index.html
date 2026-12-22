@@ -469,7 +469,9 @@ async function sync(score){
  busy=true;join.disabled=true;status.textContent='랭킹 연결 중…';
  try{
  const {c,db,uid}=await connect();if(!enabled)return;
- const nickname='전사-'+uid.slice(0,8);
+ let nickname='플레이어';
+ try{nickname=(document.getElementById('nickname26').value||localStorage.getItem('arenaNick')||'').trim()||'플레이어';localStorage.setItem('arenaNick',nickname)}catch(e){}
+ nickname=nickname.slice(0,16);
  if(Number.isFinite(score))await c.setDoc(c.doc(db,'rankings',uid),{nickname,score:Math.max(0,Math.min(100000,Math.floor(score)))});
  const snap=await c.getDocs(c.query(c.collection(db,'rankings'),c.orderBy('score','desc'),c.limit(50)));
  rows.replaceChildren();
@@ -482,6 +484,7 @@ join.onclick=()=>{let p={};try{p=JSON.parse(localStorage.getItem('arena5rank')||
 document.getElementById('stopRank38').onclick=()=>{enabled=false;localStorage.removeItem('rankShare38');status.textContent='앞으로 점수를 공유하지 않습니다. 기존 등록 기록은 관리자에게 삭제 요청할 수 있습니다.';rows.replaceChildren()};
 window.addEventListener('arenaRankFinished',e=>sync(Number(e.detail.score)));
 document.getElementById('rankTab').addEventListener('click',()=>sync());
+document.getElementById('nickname26').addEventListener('change',()=>{const n=document.getElementById('nickname26').value.trim();if(n){localStorage.setItem('arenaNick',n);sync()}});
 let initialProfile={};try{initialProfile=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}
 sync(Number(initialProfile.lp)||0);
 
