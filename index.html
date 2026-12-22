@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-operator-01 -->
+<!-- ARENA_BUILD:20261222-operator-02 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -475,6 +475,9 @@ async function sync(score){
  let nickname='플레이어';
  try{nickname=(document.getElementById('nickname26').value||localStorage.getItem('arenaNick')||'').trim()||'플레이어';localStorage.setItem('arenaNick',nickname)}catch(e){}
  nickname=nickname.slice(0,16);
+ const reservedWords=['운영자','제작자','관리자'];
+ const isReserved=reservedWords.some(word=>nickname.toLowerCase().includes(word));
+ if(isReserved&&nickname!=='운영자'){status.textContent='이 닉네임은 운영자만 쓸수있습니다';return;}
  let savedProfile={};try{savedProfile=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}
  const currentScore=Number.isFinite(score)?score:(Number(savedProfile.lp)||0);
  await c.setDoc(c.doc(db,'rankings',uid),{nickname,score:Math.max(0,Math.min(100000,Math.floor(currentScore)))});
@@ -489,14 +492,14 @@ join.onclick=()=>{let p={};try{p=JSON.parse(localStorage.getItem('arena5rank')||
 document.getElementById('stopRank38').onclick=()=>{enabled=false;localStorage.removeItem('rankShare38');status.textContent='앞으로 점수를 공유하지 않습니다. 기존 등록 기록은 관리자에게 삭제 요청할 수 있습니다.';rows.replaceChildren()};
 window.addEventListener('arenaRankFinished',e=>sync(Number(e.detail.score)));
 document.getElementById('rankTab').addEventListener('click',()=>sync());
-document.getElementById('nickname26').addEventListener('input',()=>{const n=document.getElementById('nickname26').value.trim();if(n){localStorage.setItem('arenaNick',n);sync()}});
+document.getElementById('nickname26').addEventListener('input',()=>{const field=document.getElementById('nickname26'),n=field.value.trim(),reserved=['운영자','제작자','관리자'].some(word=>n.toLowerCase().includes(word));if(reserved&&n!=='운영자'){field.setCustomValidity('이 닉네임은 운영자만 쓸수있습니다');field.reportValidity();status.textContent='이 닉네임은 운영자만 쓸수있습니다';return;}field.setCustomValidity('');if(n){localStorage.setItem('arenaNick',n);sync()}});
 let initialProfile={};try{initialProfile=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}
 sync(Number(initialProfile.lp)||0);
 
 </script>
 <script>
 (()=>{
- const localBuild='20261222-operator-01';
+ const localBuild='20261222-operator-02';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
