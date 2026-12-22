@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-rankfix-03 -->
+<!-- ARENA_BUILD:20261222-ranktrace-04 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -482,7 +482,7 @@ async function sync(score){
  rows.replaceChildren();
  snap.forEach(d=>{const v=d.data(),li=document.createElement('li');const score=Math.max(0,Number(v.score)||0),tierIndex=Math.max(0,Math.min(rankTiers.length-1,Math.floor(score/400))),tierData=rankTiers[tierIndex]||rankTiers[0],division=['IV','III','II','I'][Math.floor(score/100)%4],tierName=tierData[0]+(tierIndex<7?' '+division:'');li.style.display='flex';li.style.alignItems='center';li.style.gap='10px';li.style.padding='6px 2px';const who=document.createElement('span');who.textContent=(d.id===uid?'나 · ':'')+String(v.nickname||'닉네임 미설정');const emblem=document.createElement('span');emblem.textContent=tierData[1];emblem.title=tierName;emblem.setAttribute('aria-label',tierName);emblem.style.fontSize='1.35em';const tier=document.createElement('b');tier.textContent=tierName;li.append(who,emblem,tier);rows.append(li)});
  status.textContent=snap.empty?'아직 등록된 전적이 없습니다.':'실제 등록 전적 · 내 별명: '+nickname;
- }catch(e){console.error('Arena ranking error:',e);status.textContent='랭킹 연결 실패: '+String(e.code||e.message||'원인 확인 불가').slice(0,180);}
+ }catch(e){console.error('Arena ranking error:',e);const detail=String(e.stack||e.message||e.code||'원인 확인 불가').replace(/\s+/g,' ').slice(0,420);status.textContent='랭킹 연결 실패: '+detail;}
  finally{busy=false;join.disabled=false;if(rerun&&enabled){const next=pendingScore;rerun=false;pendingScore=undefined;sync(next)}}
 }
 join.onclick=()=>{let p={};try{p=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}sync(Number(p.lp)||0)};
@@ -496,7 +496,7 @@ sync(Number(initialProfile.lp)||0);
 </script>
 <script>
 (()=>{
- const localBuild='20261222-rankfix-03';
+ const localBuild='20261222-ranktrace-04';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
