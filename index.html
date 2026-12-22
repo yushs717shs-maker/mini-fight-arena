@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-operator-06 -->
+<!-- ARENA_BUILD:20261222-operator-07 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -501,7 +501,7 @@ sync(Number(initialProfile.lp)||0);
 </script>
 <script>
 (()=>{
- const localBuild='20261222-operator-06';
+ const localBuild='20261222-operator-07';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
@@ -529,5 +529,5 @@ sync(Number(initialProfile.lp)||0);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLiveBuild()});
 })();
 </script>
-<div style="text-align:center;padding:10px 8px 16px;color:#84909b;font-size:11px;letter-spacing:.2px;">제작자는 유승원입니다.</div>
+<div style="position:fixed;left:50%;bottom:5px;transform:translateX(-50%);z-index:99999;padding:4px 10px;border-radius:8px;background:rgba(8,12,20,.82);color:#c5ccd5;font-size:11px;letter-spacing:.2px;white-space:nowrap;pointer-events:none;">제작자는 유승원입니다.</div>
 </body></html>
