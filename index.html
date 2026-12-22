@@ -162,7 +162,7 @@ $('wardBtn').onclick=()=>{
  if(game.gold<50){say('와드는 50G가 필요해!');return}
  game.gold-=50;game.wards.push({x:game.x,y:game.y,life:1800});say('와드를 설치했어! 주변 시야가 확보돼.');update()
 };
-function finish(win){if(!game||game.over)return;game.over=true;$('reviveNotice').style.display='none';game.ended=performance.now();updateOverlay();if(win){profile.w++;profile.lp+=22;game.gold+=50;say('승리! 적의 성을 파괴했다! +22 LP');$('resultTitle').textContent='🎉 이겼습니다!';$('resultMessage').textContent='적의 성을 파괴했어! 랭킹 포인트 +22 LP · 골드 +50'}else{profile.l++;profile.lp=Math.max(0,profile.lp-16);say('패배! 다시 도전해 보자. -16 LP');$('resultTitle').textContent='💥 패배했습니다';$('resultMessage').textContent='아쉽다! 다음에는 꼭 이겨보자. 랭킹 포인트 -16 LP'}profile.gold=game.gold;save();showRank();update();$('resultOverlay').classList.remove('hidden')}
+function finish(win){if(!game||game.over)return;game.over=true;$('reviveNotice').style.display='none';game.ended=performance.now();updateOverlay();if(win){profile.w++;profile.lp+=22;game.gold+=50;say('승리! 적의 성을 파괴했다! +22 LP');$('resultTitle').textContent='🎉 이겼습니다!';$('resultMessage').textContent='적의 성을 파괴했어! 랭킹 포인트 +22 LP · 골드 +50'}else{profile.l++;profile.lp=Math.max(0,profile.lp-16);say('패배! 다시 도전해 보자. -16 LP');$('resultTitle').textContent='💥 패배했습니다';$('resultMessage').textContent='아쉽다! 다음에는 꼭 이겨보자. 랭킹 포인트 -16 LP'}profile.gold=game.gold;save();showRank();window.dispatchEvent(new CustomEvent('arenaRankFinished',{detail:{score:profile.lp}}));update();$('resultOverlay').classList.remove('hidden')}
 
 let walls=[[45, 1600, 380, 28], [45, 1600, 28, 450], [45, 2022, 380, 28], [397, 1600, 28, 100], [397, 1840, 28, 210], [2875, 50, 380, 28], [3227, 50, 28, 450], [2875, 472, 380, 28], [2875, 50, 28, 100], [2875, 290, 28, 210], [700, 700, 260, 75], [1150, 1300, 300, 90], [1900, 580, 280, 80], [2350, 1250, 320, 85], [1700, 1550, 90, 250], [650, 1150, 80, 220]];
 const originalWalls=walls.map(w=>w.slice());
@@ -447,4 +447,37 @@ function mobileTick36(g,f){if(!mobile36||!ready36())return;if(Math.hypot(joy36.x
 
 showRank();draw();requestAnimationFrame(loop);
 })();
-</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);let installPrompt;const installButton=document.createElement('button');installButton.textContent='📲 무료 앱 설치';installButton.style.cssText='padding:10px 16px;border-radius:10px;background:#e8c77d;color:#07131d;font-weight:bold';document.querySelector('header').appendChild(installButton);window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});installButton.onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else alert('Chrome 메뉴(⋮)에서 앱 설치 또는 홈 화면에 추가를 선택하세요. iPhone은 Safari 공유 메뉴에서 홈 화면에 추가를 선택하세요.');};window.addEventListener('appinstalled',()=>installButton.hidden=true);if(matchMedia('(display-mode: standalone)').matches)installButton.hidden=true;</script></body></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);let installPrompt;const installButton=document.createElement('button');installButton.textContent='📲 무료 앱 설치';installButton.style.cssText='padding:10px 16px;border-radius:10px;background:#e8c77d;color:#07131d;font-weight:bold';document.querySelector('header').appendChild(installButton);window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});installButton.onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else alert('Chrome 메뉴(⋮)에서 앱 설치 또는 홈 화면에 추가를 선택하세요. iPhone은 Safari 공유 메뉴에서 홈 화면에 추가를 선택하세요.');};window.addEventListener('appinstalled',()=>installButton.hidden=true);if(matchMedia('(display-mode: standalone)').matches)installButton.hidden=true;</script>
+<script type="module">
+const panel=document.createElement('div');panel.className='panel';
+panel.innerHTML='<h2>🌍 온라인 랭킹 TOP 50</h2><p class="muted">실제 참가자의 공유 LP · 서버 검증 전 시험 운영</p><p>참가하면 자동 생성된 게임 별명과 점수가 다른 참가자에게 공개됩니다. 실명은 사용하지 않습니다.</p><button id="joinRank38">랭킹 참가 / 새로고침</button> <button id="stopRank38">점수 공유 중지</button><p id="rankStatus38" role="status">아직 연결하지 않았습니다.</p><ol id="rankRows38"></ol>';
+document.getElementById('rank').append(panel);
+const status=document.getElementById('rankStatus38'),rows=document.getElementById('rankRows38'),join=document.getElementById('joinRank38');
+let enabled=localStorage.getItem('rankShare38')==='yes',api=null,busy=false;
+async function connect(){
+ if(api)return api;
+ const base='https://www.gstatic.com/firebasejs/11.10.0/';
+ const [a,b,c]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+ const app=a.initializeApp({apiKey:"AIzaSyB3x1IgPMjwsDCkNnRU5kMHxoz7nlHNIIs",authDomain:"mini-fight-arena.firebaseapp.com",projectId:"mini-fight-arena",appId:"1:55406257389:web:188570d0850b9ef35898e4"});
+ const auth=b.getAuth(app);await auth.authStateReady();const user=auth.currentUser||(await b.signInAnonymously(auth)).user;
+ return api={c,db:c.getFirestore(app),uid:user.uid};
+}
+async function sync(score){
+ if(!enabled||busy)return;
+ busy=true;join.disabled=true;status.textContent='랭킹 연결 중…';
+ try{
+ const {c,db,uid}=await connect();if(!enabled)return;
+ const nickname='전사-'+uid.slice(0,8);
+ if(Number.isFinite(score))await c.setDoc(c.doc(db,'rankings',uid),{nickname,score:Math.max(0,Math.min(100000,Math.floor(score)))});
+ const snap=await c.getDocs(c.query(c.collection(db,'rankings'),c.orderBy('score','desc'),c.limit(50)));
+ rows.replaceChildren();
+ snap.forEach(d=>{const v=d.data(),li=document.createElement('li');li.textContent=(d.id===uid?'나 · ':'')+String(v.nickname)+' — '+v.score+' LP';rows.append(li)});
+ status.textContent=snap.empty?'아직 등록된 전적이 없습니다.':'실제 등록 전적 · 내 별명: '+nickname;
+ }catch(e){status.textContent='랭킹 연결 실패: '+(e.code||'네트워크 오류');}
+ finally{busy=false;join.disabled=false;}
+}
+join.onclick=()=>{enabled=true;localStorage.setItem('rankShare38','yes');let p={};try{p=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}sync((p.w||p.l)?Number(p.lp):undefined)};
+document.getElementById('stopRank38').onclick=()=>{enabled=false;localStorage.removeItem('rankShare38');status.textContent='앞으로 점수를 공유하지 않습니다. 기존 등록 기록은 관리자에게 삭제 요청할 수 있습니다.';rows.replaceChildren()};
+window.addEventListener('arenaRankFinished',e=>sync(Number(e.detail.score)));
+document.getElementById('rankTab').addEventListener('click',()=>{if(enabled)sync()});
+</script></body></html>
