@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-account-view-admin-only -->
+<!-- ARENA_BUILD:20261222-private-gifts-01 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -539,11 +539,12 @@ sync(Number(initialProfile.lp)||0);
  const box=document.createElement('div');
  box.id='mailboxModal26';
  box.style.cssText='position:fixed;inset:0;z-index:100010;background:rgba(2,9,16,.92);display:none;align-items:center;justify-content:center;padding:16px;color:#fff';
- box.innerHTML='<div style="width:min(560px,100%);max-height:90vh;overflow:auto;padding:20px;background:#102631;border:2px solid #65bde0;border-radius:16px;box-shadow:0 15px 55px #000b"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0">📬 우편함</h2><button id="mailClose26">닫기</button></div><p id="mailStatus26" style="color:#b8d0d9;font-size:13px">우편함을 연결하는 중…</p><div id="mailList26" style="display:grid;gap:10px"></div><div id="mailCompose26" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid #46616b"><h3 style="margin:0 0 9px;color:#ffe28a">👑 전체 플레이어에게 선물 보내기</h3><input id="mailTitle26" maxlength="40" placeholder="선물 제목" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c"><textarea id="mailBody26" maxlength="500" placeholder="선물 안내 내용을 적어줘" rows="4" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c;resize:vertical"></textarea><button id="mailSend26" style="width:100%;margin-top:7px;background:#8b6724;border-color:#ffd76a">🎁 모든 플레이어에게 보내기</button><button id="mailSendLP60026" style="width:100%;margin-top:8px;background:#315b38;border-color:#8be0a0">🏆 모든 플레이어에게 LP 600 지급 우편 보내기</button></div></div>';
+ box.innerHTML='<div style="width:min(560px,100%);max-height:90vh;overflow:auto;padding:20px;background:#102631;border:2px solid #65bde0;border-radius:16px;box-shadow:0 15px 55px #000b"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0">📬 우편함</h2><button id="mailClose26">닫기</button></div><p id="mailStatus26" style="color:#b8d0d9;font-size:13px">우편함을 연결하는 중…</p><div id="mailList26" style="display:grid;gap:10px"></div><div id="mailCompose26" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid #46616b"><h3 style="margin:0 0 9px;color:#ffe28a">👑 선물 보내기</h3><label style="display:block;color:#c9dce4;font-size:13px;margin:6px 0">받는 사람</label><select id="mailRecipient26" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c"><option value="all">🌍 모든 플레이어</option></select><input id="mailTitle26" maxlength="40" placeholder="선물 제목" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c"><textarea id="mailBody26" maxlength="500" placeholder="선물 안내 내용을 적어줘" rows="4" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c;resize:vertical"></textarea><button id="mailSend26" style="width:100%;margin-top:7px;background:#8b6724;border-color:#ffd76a">🎁 선택한 대상에게 보내기</button><button id="mailSendLP60026" style="width:100%;margin-top:8px;background:#315b38;border-color:#8be0a0">🏆 선택한 대상에게 LP 600 지급 우편 보내기</button></div></div>';
  document.body.append(box);
  const $=id=>document.getElementById(id),status=$('mailStatus26'),list=$('mailList26');
  let db=null,uid=null,latestId=null,unsub=null,opened=false,items=[];
  const lastSeenKey='arenaMailLastSeen26';
+ const recipient=$('mailRecipient26');
  function showDot(){const seen=localStorage.getItem(lastSeenKey)||'';dot.style.display=latestId&&latestId!==seen?'block':'none'}
  function render(){
   list.replaceChildren();
@@ -552,7 +553,7 @@ sync(Number(initialProfile.lp)||0);
    const card=document.createElement('article');card.style.cssText='padding:13px;border:1px solid #47636e;border-radius:10px;background:#091a24';
    const h=document.createElement('b');h.textContent='🎁 '+(item.title||'선물 도착');h.style.color='#ffe28a';
    const p=document.createElement('p');p.textContent=item.body||'';p.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 4px';
-   const small=document.createElement('small');small.textContent='전체 플레이어에게 보낸 우편';small.style.color='#9eb8c2';
+   const small=document.createElement('small');small.textContent=item.recipientUid&&item.recipientUid!=='all'?'나에게 온 개인 우편':'전체 플레이어에게 보낸 우편';small.style.color='#9eb8c2';
    card.append(h,p,small);
    if(Number(item.rewardLP)>0){
     const reward=document.createElement('div');reward.style.cssText='margin-top:10px;padding:10px;border-radius:9px;background:#203b2b;border:1px solid #6fc78b;color:#b9ffd0;font-weight:800';reward.textContent='🏆 보상: LP '+Number(item.rewardLP);
@@ -596,10 +597,15 @@ sync(Number(initialProfile.lp)||0);
   const auth=authMod.getAuth(app);await auth.authStateReady();const user=auth.currentUser||(await authMod.signInAnonymously(auth)).user;
   uid=user.uid;db=fs.getFirestore(app);
   if(isOperatorUid(uid))$('mailCompose26').style.display='block';
-  const q=fs.query(fs.collection(db,'mailBroadcasts'),fs.orderBy('createdAt','desc'),fs.limit(30));
+  const rankSnap=await fs.getDocs(fs.collection(db,'rankings'));
+  const keep=recipient.value;
+  recipient.innerHTML='<option value="all">🌍 모든 플레이어</option>';
+  rankSnap.forEach(d=>{const data=d.data()||{};if(d.id===uid)return;const opt=document.createElement('option');opt.value=d.id;opt.textContent=(data.nickname||'이름 없는 플레이어')+' · '+d.id.slice(0,6);recipient.append(opt)});
+  if([...recipient.options].some(o=>o.value===keep))recipient.value=keep;
+  const q=fs.query(fs.collection(db,'mailBroadcasts'),fs.where('recipientUid','in',['all',uid]),fs.orderBy('createdAt','desc'),fs.limit(50));
   unsub=fs.onSnapshot(q,snap=>{
    items=snap.docs.map(d=>({id:d.id,...d.data()}));latestId=items[0]?.id||null;
-   render();showDot();status.textContent='전체 플레이어 공지 우편 · 최근 '+items.length+'개';
+   render();showDot();status.textContent='내게 온 우편 및 전체 공지 · 최근 '+items.length+'개';
    if(opened&&latestId){localStorage.setItem(lastSeenKey,latestId);showDot()}
   },err=>{console.error('Mailbox listener:',err);status.textContent='우편함 연결 실패: '+(err.code||err.message)+' · Firestore 규칙을 확인해줘.'});
   return fs;
@@ -609,23 +615,23 @@ sync(Number(initialProfile.lp)||0);
  box.addEventListener('click',e=>{if(e.target===box){box.style.display='none';opened=false}});
  $('mailSendLP60026').onclick=async()=>{
   if(!isOperatorUid(uid)||!db)return;
-  const send=$('mailSendLP60026');send.disabled=true;status.textContent='모든 플레이어에게 LP 600 우편 보내는 중…';
+  const send=$('mailSendLP60026');send.disabled=true;const target=recipient.value;status.textContent=target==='all'?'모든 플레이어에게 LP 600 우편 보내는 중…':'선택한 플레이어에게 LP 600 우편 보내는 중…';
   try{
    const fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
-   await fs.addDoc(fs.collection(db,'mailBroadcasts'),{title:'운영자 특별 선물: LP 600',body:'모든 플레이어에게 LP 600을 준비했어! 아래 받기 버튼을 눌러 보상을 받아 줘.',rewardLP:600,senderUid:uid,createdAt:fs.serverTimestamp()});
-   status.textContent='LP 600 지급 우편을 모든 플레이어에게 보냈어!';
+   await fs.addDoc(fs.collection(db,'mailBroadcasts'),{title:'운영자 특별 선물: LP 600',body:target==='all'?'모든 플레이어에게 LP 600을 준비했어! 아래 받기 버튼을 눌러 보상을 받아 줘.':'너에게 LP 600을 준비했어! 아래 받기 버튼을 눌러 보상을 받아 줘.',rewardLP:600,recipientUid:target,senderUid:uid,createdAt:fs.serverTimestamp()});
+   status.textContent=target==='all'?'LP 600 지급 우편을 모든 플레이어에게 보냈어!':'선택한 플레이어에게 LP 600 우편을 보냈어!';
   }catch(e){console.error('LP300 mail send:',e);status.textContent='전송 실패: '+(e.code||e.message)+' · Firestore 규칙을 확인해줘.'}
   finally{send.disabled=false}
  };
  $('mailSend26').onclick=async()=>{
   if(!isOperatorUid(uid)||!db)return;
-  const title=$('mailTitle26').value.trim(),body=$('mailBody26').value.trim();
+  const title=$('mailTitle26').value.trim(),body=$('mailBody26').value.trim(),target=recipient.value;
   if(!title||!body){status.textContent='선물 제목과 안내 내용을 모두 입력해줘.';return}
-  const send=$('mailSend26');send.disabled=true;status.textContent='모든 플레이어에게 우편 보내는 중…';
+  const send=$('mailSend26');send.disabled=true;status.textContent=target==='all'?'모든 플레이어에게 우편 보내는 중…':'선택한 플레이어에게 우편 보내는 중…';
   try{
    const fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
-   await fs.addDoc(fs.collection(db,'mailBroadcasts'),{title,body,senderUid:uid,createdAt:fs.serverTimestamp()});
-   $('mailTitle26').value='';$('mailBody26').value='';status.textContent='전체 플레이어에게 우편을 보냈어!';
+   await fs.addDoc(fs.collection(db,'mailBroadcasts'),{title,body,recipientUid:target,senderUid:uid,createdAt:fs.serverTimestamp()});
+   $('mailTitle26').value='';$('mailBody26').value='';status.textContent=target==='all'?'전체 플레이어에게 우편을 보냈어!':'선택한 플레이어에게 개인 우편을 보냈어!';
   }catch(e){console.error('Mailbox send:',e);status.textContent='전송 실패: '+(e.code||e.message)+' · Firestore 규칙을 확인해줘.'}
   finally{send.disabled=false}
  };
@@ -634,7 +640,7 @@ sync(Number(initialProfile.lp)||0);
 </script>
 <script>
 (()=>{
- const localBuild='20261222-account-view-admin-only';
+ const localBuild='20261222-private-gifts-01';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
