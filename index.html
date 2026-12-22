@@ -1,3 +1,4 @@
+<!-- ARENA_BUILD:20261222-livepush-01 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -491,4 +492,35 @@ document.getElementById('nickname26').addEventListener('input',()=>{const n=docu
 let initialProfile={};try{initialProfile=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}
 sync(Number(initialProfile.lp)||0);
 
-</script></body></html>
+</script>
+<script>
+(()=>{
+ const localBuild='20261222-livepush-01';
+ let updateFound=false;
+ const banner=document.createElement('div');
+ banner.id='liveUpdateNotice';
+ banner.style.cssText='display:none;position:fixed;z-index:99999;top:12px;left:50%;transform:translateX(-50%);background:#13283a;color:#fff;border:2px solid #e8c77d;border-radius:12px;padding:12px 16px;box-shadow:0 8px 28px #0008;font: bold 14px sans-serif;align-items:center;gap:12px;max-width:calc(100% - 24px)';
+ banner.innerHTML='<span>✨ 새 게임 업데이트가 있어요!</span><button id="applyLiveUpdate" style="border:0;border-radius:8px;padding:8px 12px;background:#e8c77d;color:#17202a;font-weight:800;cursor:pointer">지금 적용</button>';
+ document.body.appendChild(banner);
+ document.getElementById('applyLiveUpdate').addEventListener('click',()=>location.reload());
+ async function checkLiveBuild(){
+  try{
+   const response=await fetch('./index.html?livecheck='+Date.now(),{cache:'no-store'});
+   if(!response.ok)return;
+   const html=await response.text();
+   const match=html.match(/<!-- ARENA_BUILD:([^ ]+) -->/);
+   if(!match||match[1]===localBuild)return;
+   updateFound=true;
+   banner.style.display='flex';
+   const hud=document.getElementById('hud');
+   const result=document.getElementById('resultOverlay');
+   const playing=hud&&!hud.classList.contains('hidden')&&(!result||result.classList.contains('hidden'));
+   if(!playing)location.reload();
+  }catch(e){}
+ }
+ checkLiveBuild();
+ setInterval(checkLiveBuild,15000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLiveBuild()});
+})();
+</script>
+</body></html>
