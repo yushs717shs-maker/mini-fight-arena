@@ -454,7 +454,8 @@ const panel=document.createElement('div');panel.className='panel';
 panel.innerHTML='<h2>🌍 온라인 랭킹 TOP 50</h2><p class="muted">실제 참가자의 공유 LP · 서버 검증 전 시험 운영</p><p>참가하면 자동 생성된 게임 별명과 점수가 다른 참가자에게 공개됩니다. 실명은 사용하지 않습니다.</p><button id="joinRank38">랭킹 참가 / 새로고침</button> <button id="stopRank38">점수 공유 중지</button><p id="rankStatus38" role="status">아직 연결하지 않았습니다.</p><ol id="rankRows38"></ol>';
 document.getElementById('rank').append(panel);
 const status=document.getElementById('rankStatus38'),rows=document.getElementById('rankRows38'),join=document.getElementById('joinRank38');
-let enabled=localStorage.getItem('rankShare38')==='yes',api=null,busy=false;
+let enabled=true,api=null,busy=false;
+localStorage.setItem('rankShare38','yes');
 async function connect(){
  if(api)return api;
  const base='https://www.gstatic.com/firebasejs/11.10.0/';
@@ -477,9 +478,11 @@ async function sync(score){
  }catch(e){status.textContent='랭킹 연결 실패: '+(e.code||'네트워크 오류');}
  finally{busy=false;join.disabled=false;}
 }
-join.onclick=()=>{enabled=true;localStorage.setItem('rankShare38','yes');let p={};try{p=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}sync((p.w||p.l)?Number(p.lp):undefined)};
+join.onclick=()=>{let p={};try{p=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}sync(Number(p.lp)||0)};
 document.getElementById('stopRank38').onclick=()=>{enabled=false;localStorage.removeItem('rankShare38');status.textContent='앞으로 점수를 공유하지 않습니다. 기존 등록 기록은 관리자에게 삭제 요청할 수 있습니다.';rows.replaceChildren()};
 window.addEventListener('arenaRankFinished',e=>sync(Number(e.detail.score)));
-document.getElementById('rankTab').addEventListener('click',()=>{if(enabled)sync()});
+document.getElementById('rankTab').addEventListener('click',()=>sync());
+let initialProfile={};try{initialProfile=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}
+sync(Number(initialProfile.lp)||0);
 
 </script></body></html>
