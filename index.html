@@ -454,7 +454,7 @@ const panel=document.createElement('div');panel.className='panel';
 panel.innerHTML='<h2>🌍 온라인 랭킹 TOP 50</h2><p class="muted">실제 참가자의 공유 LP · 서버 검증 전 시험 운영</p><p>참가하면 자동 생성된 게임 별명과 점수가 다른 참가자에게 공개됩니다. 실명은 사용하지 않습니다.</p><button id="joinRank38">랭킹 참가 / 새로고침</button> <button id="stopRank38">점수 공유 중지</button><p id="rankStatus38" role="status">아직 연결하지 않았습니다.</p><ol id="rankRows38"></ol>';
 document.getElementById('rank').append(panel);
 const status=document.getElementById('rankStatus38'),rows=document.getElementById('rankRows38'),join=document.getElementById('joinRank38');
-let enabled=true,api=null,busy=false;
+let enabled=true,api=null,busy=false,rerun=false,pendingScore;
 localStorage.setItem('rankShare38','yes');
 async function connect(){
  if(api)return api;
@@ -465,7 +465,8 @@ async function connect(){
  return api={c,db:c.getFirestore(app),uid:user.uid};
 }
 async function sync(score){
- if(!enabled||busy)return;
+ if(!enabled)return;
+ if(busy){rerun=true;if(Number.isFinite(score))pendingScore=score;return;}
  busy=true;join.disabled=true;status.textContent='랭킹 연결 중…';
  try{
  const {c,db,uid}=await connect();if(!enabled)return;
@@ -480,13 +481,13 @@ async function sync(score){
  snap.forEach(d=>{const v=d.data(),li=document.createElement('li');li.textContent=(d.id===uid?'나 · ':'')+String(v.nickname||'닉네임 미설정')+' — '+v.score+' LP';rows.append(li)});
  status.textContent=snap.empty?'아직 등록된 전적이 없습니다.':'실제 등록 전적 · 내 별명: '+nickname;
  }catch(e){status.textContent='랭킹 연결 실패: '+(e.code||'네트워크 오류');}
- finally{busy=false;join.disabled=false;}
+ finally{busy=false;join.disabled=false;if(rerun&&enabled){const next=pendingScore;rerun=false;pendingScore=undefined;sync(next)}}
 }
 join.onclick=()=>{let p={};try{p=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}sync(Number(p.lp)||0)};
 document.getElementById('stopRank38').onclick=()=>{enabled=false;localStorage.removeItem('rankShare38');status.textContent='앞으로 점수를 공유하지 않습니다. 기존 등록 기록은 관리자에게 삭제 요청할 수 있습니다.';rows.replaceChildren()};
 window.addEventListener('arenaRankFinished',e=>sync(Number(e.detail.score)));
 document.getElementById('rankTab').addEventListener('click',()=>sync());
-document.getElementById('nickname26').addEventListener('change',()=>{const n=document.getElementById('nickname26').value.trim();if(n){localStorage.setItem('arenaNick',n);sync()}});
+document.getElementById('nickname26').addEventListener('input',()=>{const n=document.getElementById('nickname26').value.trim();if(n){localStorage.setItem('arenaNick',n);sync()}});
 let initialProfile={};try{initialProfile=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}
 sync(Number(initialProfile.lp)||0);
 
