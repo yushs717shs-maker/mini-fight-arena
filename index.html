@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-operator-04 -->
+<!-- ARENA_BUILD:20261222-operator-05 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -51,6 +51,7 @@ let profile;try{profile=Object.assign({lp:0,w:0,l:0},JSON.parse(localStorage.get
 let game=null,last=0,camera={x:0,y:0};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function save(){localStorage.setItem('arena5rank',JSON.stringify(profile))}
+window.setArenaChallengerLP=()=>{profile.lp=Math.max(3600,Math.floor(Number(profile.lp)||0));save();showRank();return profile.lp};
 function showRank(){document.getElementById("wallet21").textContent="보유 골드: "+(profile.gold||0);let t=Math.min(9,Math.floor(profile.lp/400)),division=['IV','III','II','I'][Math.floor(profile.lp/100)%4];$('rankIcon').textContent=tiers[t][1];$('rankName').textContent=tiers[t][0]+(t<7?' '+division:'');$('lp').textContent=profile.lp+' LP';$('record').textContent=profile.w+'승 '+profile.l+'패';$('lpbar').style.width=(profile.lp%100)+'%';$('tiers').innerHTML=tiers.map(x=>'<div class="rankitem"><b>'+x[1]+' '+x[0]+'</b><span class="muted">랭크 단계</span></div>').join('');$('leader').textContent='나의 기록 · '+profile.w+'승 '+profile.l+'패 · '+profile.lp+' LP · 보유 골드 '+(profile.gold||0)}
 function tab(which){$('play').classList.toggle('hidden',which!=='play');$('rank').classList.toggle('hidden',which!=='rank');$('playTab').classList.toggle('active',which==='play');$('rankTab').classList.toggle('active',which==='rank');if(which==='rank')showRank()}
 $('playTab').onclick=()=>tab('play');$('rankTab').onclick=()=>tab('rank');
@@ -471,7 +472,7 @@ async function sync(score){
  if(busy){rerun=true;if(Number.isFinite(score))pendingScore=score;return;}
  busy=true;join.disabled=true;status.textContent='랭킹 연결 중…';
  try{
- const {c,db,uid}=await connect();if(!enabled)return;
+ const {c,db,uid}=await connect();if(!enabled)return;const isChallengerAccount=uid==='FnuRa48kiAYgPAtmqr8FfrjqB4c2';if(isChallengerAccount&&window.setArenaChallengerLP)window.setArenaChallengerLP();
  let nickname='플레이어';
  try{nickname=(document.getElementById('nickname26').value||localStorage.getItem('arenaNick')||'').trim()||'플레이어';localStorage.setItem('arenaNick',nickname)}catch(e){}
  nickname=nickname.slice(0,16);
@@ -479,7 +480,7 @@ async function sync(score){
  const isReserved=reservedWords.some(word=>nickname.toLowerCase().includes(word));
  if(isReserved&&nickname!=='운영자'){status.textContent='이 닉네임은 운영자만 쓸수있습니다';return;}
  let savedProfile={};try{savedProfile=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}
- const currentScore=Number.isFinite(score)?score:(Number(savedProfile.lp)||0);
+ const currentScore=isChallengerAccount?Math.max(3600,Number.isFinite(score)?score:(Number(savedProfile.lp)||0)):(Number.isFinite(score)?score:(Number(savedProfile.lp)||0));
  await c.setDoc(c.doc(db,'rankings',uid),{nickname,score:Math.max(0,Math.min(100000,Math.floor(currentScore)))});
  const snap=await c.getDocs(c.query(c.collection(db,'rankings'),c.orderBy('score','desc'),c.limit(50)));
  rows.replaceChildren();
@@ -500,7 +501,7 @@ sync(Number(initialProfile.lp)||0);
 </script>
 <script>
 (()=>{
- const localBuild='20261222-operator-04';
+ const localBuild='20261222-operator-05';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
