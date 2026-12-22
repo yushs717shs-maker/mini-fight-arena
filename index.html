@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-ranktrace-04 -->
+<!-- ARENA_BUILD:20261222-operator-01 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -480,7 +480,7 @@ async function sync(score){
  await c.setDoc(c.doc(db,'rankings',uid),{nickname,score:Math.max(0,Math.min(100000,Math.floor(currentScore)))});
  const snap=await c.getDocs(c.query(c.collection(db,'rankings'),c.orderBy('score','desc'),c.limit(50)));
  rows.replaceChildren();
- snap.forEach(d=>{const v=d.data(),li=document.createElement('li');const score=Math.max(0,Number(v.score)||0),tierIndex=Math.max(0,Math.min(rankTiers.length-1,Math.floor(score/400))),tierData=rankTiers[tierIndex]||rankTiers[0],division=['IV','III','II','I'][Math.floor(score/100)%4],tierName=tierData[0]+(tierIndex<7?' '+division:'');li.style.display='flex';li.style.alignItems='center';li.style.gap='10px';li.style.padding='6px 2px';const who=document.createElement('span');who.textContent=(d.id===uid?'나 · ':'')+String(v.nickname||'닉네임 미설정');const emblem=document.createElement('span');emblem.textContent=tierData[1];emblem.title=tierName;emblem.setAttribute('aria-label',tierName);emblem.style.fontSize='1.35em';const tier=document.createElement('b');tier.textContent=tierName;li.append(who,emblem,tier);rows.append(li)});
+ snap.forEach(d=>{const v=d.data(),li=document.createElement('li');const score=Math.max(0,Number(v.score)||0),tierIndex=Math.max(0,Math.min(rankTiers.length-1,Math.floor(score/400))),tierData=rankTiers[tierIndex]||rankTiers[0],division=['IV','III','II','I'][Math.floor(score/100)%4],tierName=tierData[0]+(tierIndex<7?' '+division:'');li.style.display='flex';li.style.alignItems='center';li.style.gap='10px';li.style.padding='6px 2px';const who=document.createElement('span');const isOperator=d.id===uid&&String(v.nickname||'').trim()==='운영자';who.textContent=(d.id===uid?'나 · ':'')+String(v.nickname||'닉네임 미설정');if(isOperator){who.style.cssText='color:#ffe66d;font-weight:1000;text-shadow:0 0 5px #ffd700,0 0 12px #ffb700,0 0 22px #ff8c00';const badge=document.createElement('span');badge.textContent='👑 운영자';badge.style.cssText='margin-left:7px;padding:3px 7px;border:1px solid #ffd700;border-radius:7px;color:#fff2a6;background:linear-gradient(90deg,#493000,#9b6b00);font-size:12px;font-weight:900;text-shadow:0 0 7px #ffd700';who.append(badge)}const emblem=document.createElement('span');emblem.textContent=tierData[1];emblem.title=tierName;emblem.setAttribute('aria-label',tierName);emblem.style.fontSize='1.35em';const tier=document.createElement('b');tier.textContent=tierName;li.append(who,emblem,tier);rows.append(li)});
  status.textContent=snap.empty?'아직 등록된 전적이 없습니다.':'실제 등록 전적 · 내 별명: '+nickname;
  }catch(e){console.error('Arena ranking error:',e);const detail=String(e.stack||e.message||e.code||'원인 확인 불가').replace(/\s+/g,' ').slice(0,420);status.textContent='랭킹 연결 실패: '+detail;}
  finally{busy=false;join.disabled=false;if(rerun&&enabled){const next=pendingScore;rerun=false;pendingScore=undefined;sync(next)}}
@@ -496,7 +496,7 @@ sync(Number(initialProfile.lp)||0);
 </script>
 <script>
 (()=>{
- const localBuild='20261222-ranktrace-04';
+ const localBuild='20261222-operator-01';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
