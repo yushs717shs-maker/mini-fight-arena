@@ -451,7 +451,7 @@ showRank();draw();requestAnimationFrame(loop);
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);let installPrompt;const installButton=document.createElement('button');installButton.textContent='📲 무료 앱 설치';installButton.style.cssText='padding:10px 16px;border-radius:10px;background:#e8c77d;color:#07131d;font-weight:bold';document.querySelector('header').appendChild(installButton);window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});installButton.onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else alert('Chrome 메뉴(⋮)에서 앱 설치 또는 홈 화면에 추가를 선택하세요. iPhone은 Safari 공유 메뉴에서 홈 화면에 추가를 선택하세요.');};window.addEventListener('appinstalled',()=>installButton.hidden=true);if(matchMedia('(display-mode: standalone)').matches)installButton.hidden=true;</script>
 <script type="module">
 const panel=document.createElement('div');panel.className='panel';
-panel.innerHTML='<h2>🌍 온라인 랭킹 TOP 50</h2><p class="muted">실제 참가자의 공유 LP · 서버 검증 전 시험 운영</p><p>참가하면 자동 생성된 게임 별명과 점수가 다른 참가자에게 공개됩니다. 실명은 사용하지 않습니다.</p><button id="joinRank38">랭킹 참가 / 새로고침</button> <button id="stopRank38">점수 공유 중지</button><p id="rankStatus38" role="status">아직 연결하지 않았습니다.</p><ol id="rankRows38"></ol>';
+panel.innerHTML='<h2>🌍 온라인 랭킹 TOP 50</h2><p class="muted">닉네임 옆에 현재 티어 문양이 표시됩니다.</p><p>참가하면 자동 생성된 게임 별명과 점수가 다른 참가자에게 공개됩니다. 실명은 사용하지 않습니다.</p><button id="joinRank38">랭킹 참가 / 새로고침</button> <button id="stopRank38">점수 공유 중지</button><p id="rankStatus38" role="status">아직 연결하지 않았습니다.</p><ol id="rankRows38"></ol>';
 document.getElementById('rank').append(panel);
 const status=document.getElementById('rankStatus38'),rows=document.getElementById('rankRows38'),join=document.getElementById('joinRank38');
 let enabled=true,api=null,busy=false,rerun=false,pendingScore;
@@ -478,7 +478,7 @@ async function sync(score){
  await c.setDoc(c.doc(db,'rankings',uid),{nickname,score:Math.max(0,Math.min(100000,Math.floor(currentScore)))});
  const snap=await c.getDocs(c.query(c.collection(db,'rankings'),c.orderBy('score','desc'),c.limit(50)));
  rows.replaceChildren();
- snap.forEach(d=>{const v=d.data(),li=document.createElement('li');li.textContent=(d.id===uid?'나 · ':'')+String(v.nickname||'닉네임 미설정')+' — '+v.score+' LP';rows.append(li)});
+ snap.forEach(d=>{const v=d.data(),li=document.createElement('li');const score=Math.max(0,Number(v.score)||0),tierIndex=Math.min(9,Math.floor(score/400)),division=['IV','III','II','I'][Math.floor(score/100)%4],tierName=tiers[tierIndex][0]+(tierIndex<7?' '+division:'');li.style.display='flex';li.style.alignItems='center';li.style.gap='10px';li.style.padding='6px 2px';const who=document.createElement('span');who.textContent=(d.id===uid?'나 · ':'')+String(v.nickname||'닉네임 미설정');const emblem=document.createElement('span');emblem.textContent=tiers[tierIndex][1];emblem.title=tierName;emblem.setAttribute('aria-label',tierName);emblem.style.fontSize='1.35em';const tier=document.createElement('b');tier.textContent=tierName;li.append(who,emblem,tier);rows.append(li)});
  status.textContent=snap.empty?'아직 등록된 전적이 없습니다.':'실제 등록 전적 · 내 별명: '+nickname;
  }catch(e){status.textContent='랭킹 연결 실패: '+(e.code||'네트워크 오류');}
  finally{busy=false;join.disabled=false;if(rerun&&enabled){const next=pendingScore;rerun=false;pendingScore=undefined;sync(next)}}
