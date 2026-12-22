@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-mail-lp-display-fix-03 -->
+<!-- ARENA_BUILD:20261222-mail-lp600-01 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -536,7 +536,7 @@ sync(Number(initialProfile.lp)||0);
  const box=document.createElement('div');
  box.id='mailboxModal26';
  box.style.cssText='position:fixed;inset:0;z-index:100010;background:rgba(2,9,16,.92);display:none;align-items:center;justify-content:center;padding:16px;color:#fff';
- box.innerHTML='<div style="width:min(560px,100%);max-height:90vh;overflow:auto;padding:20px;background:#102631;border:2px solid #65bde0;border-radius:16px;box-shadow:0 15px 55px #000b"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0">📬 우편함</h2><button id="mailClose26">닫기</button></div><p id="mailStatus26" style="color:#b8d0d9;font-size:13px">우편함을 연결하는 중…</p><div id="mailList26" style="display:grid;gap:10px"></div><div id="mailCompose26" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid #46616b"><h3 style="margin:0 0 9px;color:#ffe28a">👑 전체 플레이어에게 선물 보내기</h3><input id="mailTitle26" maxlength="40" placeholder="선물 제목" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c"><textarea id="mailBody26" maxlength="500" placeholder="선물 안내 내용을 적어줘" rows="4" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c;resize:vertical"></textarea><button id="mailSend26" style="width:100%;margin-top:7px;background:#8b6724;border-color:#ffd76a">🎁 모든 플레이어에게 보내기</button><button id="mailSendLP30026" style="width:100%;margin-top:8px;background:#315b38;border-color:#8be0a0">🏆 모든 플레이어에게 LP 300 지급 우편 보내기</button></div></div>';
+ box.innerHTML='<div style="width:min(560px,100%);max-height:90vh;overflow:auto;padding:20px;background:#102631;border:2px solid #65bde0;border-radius:16px;box-shadow:0 15px 55px #000b"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0">📬 우편함</h2><button id="mailClose26">닫기</button></div><p id="mailStatus26" style="color:#b8d0d9;font-size:13px">우편함을 연결하는 중…</p><div id="mailList26" style="display:grid;gap:10px"></div><div id="mailCompose26" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid #46616b"><h3 style="margin:0 0 9px;color:#ffe28a">👑 전체 플레이어에게 선물 보내기</h3><input id="mailTitle26" maxlength="40" placeholder="선물 제목" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c"><textarea id="mailBody26" maxlength="500" placeholder="선물 안내 내용을 적어줘" rows="4" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c;resize:vertical"></textarea><button id="mailSend26" style="width:100%;margin-top:7px;background:#8b6724;border-color:#ffd76a">🎁 모든 플레이어에게 보내기</button><button id="mailSendLP60026" style="width:100%;margin-top:8px;background:#315b38;border-color:#8be0a0">🏆 모든 플레이어에게 LP 600 지급 우편 보내기</button></div></div>';
  document.body.append(box);
  const $=id=>document.getElementById(id),status=$('mailStatus26'),list=$('mailList26');
  let db=null,uid=null,latestId=null,unsub=null,opened=false,items=[];
@@ -571,7 +571,7 @@ sync(Number(initialProfile.lp)||0);
        tx.set(claimDoc,{uid,mailId:item.id,rewardLP:Number(item.rewardLP),claimedAt:fs.serverTimestamp()});
       });
       try{const saved=JSON.parse(localStorage.getItem('arena5rank')||'{}');saved.lp=newScore;localStorage.setItem('arena5rank',JSON.stringify(saved))}catch(e){}
-      claim.textContent='✅ 받음';claim.disabled=true;status.textContent='LP 300 지급 완료! 현재 LP: '+newScore;
+      claim.textContent='✅ 받음';claim.disabled=true;status.textContent='LP 보상 지급 완료! 현재 LP: '+newScore;
       window.dispatchEvent(new CustomEvent('arenaRankFinished',{detail:{score:newScore}}));
       window.dispatchEvent(new CustomEvent('arenaLPClaimed',{detail:{score:newScore}}));
      }catch(e){
@@ -604,13 +604,13 @@ sync(Number(initialProfile.lp)||0);
  btn.addEventListener('click',async()=>{box.style.display='flex';opened=true;if(latestId){localStorage.setItem(lastSeenKey,latestId);showDot()}if(!db){status.textContent='우편함 연결 중…';try{await connect()}catch(e){console.error(e);status.textContent='연결 실패: '+(e.code||e.message)}}});
  $('mailClose26').onclick=()=>{box.style.display='none';opened=false};
  box.addEventListener('click',e=>{if(e.target===box){box.style.display='none';opened=false}});
- $('mailSendLP30026').onclick=async()=>{
+ $('mailSendLP60026').onclick=async()=>{
   if(uid!==operatorUid||!db)return;
-  const send=$('mailSendLP30026');send.disabled=true;status.textContent='모든 플레이어에게 LP 300 우편 보내는 중…';
+  const send=$('mailSendLP60026');send.disabled=true;status.textContent='모든 플레이어에게 LP 600 우편 보내는 중…';
   try{
    const fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
-   await fs.addDoc(fs.collection(db,'mailBroadcasts'),{title:'운영자 특별 선물: LP 300',body:'모든 플레이어에게 LP 300을 준비했어! 아래 받기 버튼을 눌러 보상을 받아 줘.',rewardLP:300,senderUid:uid,createdAt:fs.serverTimestamp()});
-   status.textContent='LP 300 지급 우편을 모든 플레이어에게 보냈어!';
+   await fs.addDoc(fs.collection(db,'mailBroadcasts'),{title:'운영자 특별 선물: LP 600',body:'모든 플레이어에게 LP 600을 준비했어! 아래 받기 버튼을 눌러 보상을 받아 줘.',rewardLP:600,senderUid:uid,createdAt:fs.serverTimestamp()});
+   status.textContent='LP 600 지급 우편을 모든 플레이어에게 보냈어!';
   }catch(e){console.error('LP300 mail send:',e);status.textContent='전송 실패: '+(e.code||e.message)+' · Firestore 규칙을 확인해줘.'}
   finally{send.disabled=false}
  };
@@ -631,7 +631,7 @@ sync(Number(initialProfile.lp)||0);
 </script>
 <script>
 (()=>{
- const localBuild='20261222-mail-lp-display-fix-03';
+ const localBuild='20261222-mail-lp600-01';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
