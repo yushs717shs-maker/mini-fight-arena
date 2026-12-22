@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-live-reload-loop-fix-02 -->
+<!-- ARENA_BUILD:20261222-global-mailbox-01 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -14,7 +14,7 @@ button{background:#1d3c49;color:#fff;border:1px solid #5b7b86;border-radius:10px
 .hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px}.stat{background:#091a24;padding:9px;border-radius:9px;font-size:13px}.bar{height:9px;background:#354a52;border-radius:10px;overflow:hidden;margin-top:5px}.fill{height:100%;background:#58c97a}.blue{background:#59a9ec}.red{background:#e66b67}
 #arena{width:100%;display:block;border:2px solid #54727a;border-radius:12px;background:#193d35;touch-action:manipulation}.arena{position:relative}.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#07131dcc;border-radius:12px;padding:20px}.resultBox{width:min(460px,95%);padding:30px 24px;border:2px solid #d9b76d;border-radius:20px;background:linear-gradient(145deg,#173744,#081923);box-shadow:0 18px 60px #000b}.resultBox h2{font-size:clamp(32px,6vw,52px);margin:0 0 10px;color:#f2d38b}.resultButtons{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}.resultButtons button{min-width:135px;padding:13px 18px}.hidden{display:none!important}.controls{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:13px;color:#c1d0d5;line-height:1.65}#log{color:#f0d58e;font-size:13px;min-height:20px}.rankgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.rankitem{padding:10px;background:#091a24;border-radius:9px;font-size:13px}.rankitem b{display:block}.rankhero{font-size:42px}.rankname{font-size:22px;font-weight:900;color:#f0d28a}
 #hud{position:absolute;inset:0;margin:0;padding:0;background:none;border:0;pointer-events:none;z-index:1}#hud .hud{display:contents}#hud .stat{position:absolute;background:#091a24e8;border:1px solid #ad945e;border-radius:5px;padding:7px}#hud .stat:nth-child(1){bottom:8px;left:50%;transform:translateX(-50%);width:29%}#hud .stat:nth-child(2){top:8px;left:8px;width:17%}#hud .stat:nth-child(3){top:8px;right:8px}#clock{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#091a24e8;color:#f1d28b;padding:6px 18px;border:1px solid #ad945e;border-radius:5px;font-weight:bold}#rightHud{position:absolute;right:8px;bottom:8px;width:23%;background:#091a24e8;border:1px solid #ad945e;padding:4px;box-sizing:border-box}#minimap{display:block;width:100%;height:auto;pointer-events:auto;cursor:crosshair}#teamList{display:grid;gap:3px;margin-bottom:5px}.allyrow{display:flex;align-items:center;gap:5px;font-size:11px}.allyrow canvas{width:25px;height:30px}.allyrow>div{flex:1}.allyrow .bar{height:5px;margin:2px 0}.overlay{z-index:2}</style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./arena-icon.svg"><meta name="theme-color" content="#07131d"></head><body><div class="wrap">
-<header><div><h1>🏰 미니싸움 아레나</h1><div class="muted">3개 라인 · 정글 · 아이템 · 와드 · 궁극기가 있는 거대한 전장!</div></div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div id="wallet21" style="background:#192b35;border:1px solid #bfa16a;border-radius:10px;padding:10px 16px;color:#ffd879;font-weight:800">보유 골드: 0</div><button id="home">챔피언 선택으로</button></div><button id="settingsOpen26" style="background:#183747;border:1px solid #65bde0;color:#e8f8ff;border-radius:10px;padding:10px 14px;font-weight:800">⚙️ 설정</button></div></header>
+<header><div><h1>🏰 미니싸움 아레나</h1><div class="muted">3개 라인 · 정글 · 아이템 · 와드 · 궁극기가 있는 거대한 전장!</div></div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div id="wallet21" style="background:#192b35;border:1px solid #bfa16a;border-radius:10px;padding:10px 16px;color:#ffd879;font-weight:800">보유 골드: 0</div><button id="home">챔피언 선택으로</button></div><button id="mailboxBtn26" style="position:relative;background:#183747;border:1px solid #65bde0;color:#e8f8ff;border-radius:10px;padding:10px 14px;font-weight:800">📬 우편함<span id="mailDot26" style="display:none;position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;background:#ff3030;box-shadow:0 0 9px #ff3030"></span></button><button id="settingsOpen26" style="background:#183747;border:1px solid #65bde0;color:#e8f8ff;border-radius:10px;padding:10px 14px;font-weight:800">⚙️ 설정</button></div></header>
 <div class="tabs"><button id="playTab" class="active">🎮 전투</button><button id="rankTab">🏆 랭킹 & 티어</button></div>
 <section id="play">
 <div class="panel" id="pick"><label>게임 모드 <select id="mode"><option value="5">5대5 AI 팀전</option><option value="1">1대1 AI 대전</option></select></label> <b>내 챔피언 선택</b> <span class="muted">· 20명 중 선택</span><div class="grid" id="heroes"></div><label>닉네임 <input id="nickname26" maxlength="16"></label></div>
@@ -527,9 +527,68 @@ let initialProfile={};try{initialProfile=JSON.parse(localStorage.getItem('arena5
 sync(Number(initialProfile.lp)||0);
 
 </script>
+<script type="module">
+(()=>{
+ const operatorUid='FnuRa48kiAYgPAtmqr8FfrjqB4c2';
+ const btn=document.getElementById('mailboxBtn26'),dot=document.getElementById('mailDot26');
+ if(!btn||!dot)return;
+ const box=document.createElement('div');
+ box.id='mailboxModal26';
+ box.style.cssText='position:fixed;inset:0;z-index:100010;background:rgba(2,9,16,.92);display:none;align-items:center;justify-content:center;padding:16px;color:#fff';
+ box.innerHTML='<div style="width:min(560px,100%);max-height:90vh;overflow:auto;padding:20px;background:#102631;border:2px solid #65bde0;border-radius:16px;box-shadow:0 15px 55px #000b"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0">📬 우편함</h2><button id="mailClose26">닫기</button></div><p id="mailStatus26" style="color:#b8d0d9;font-size:13px">우편함을 연결하는 중…</p><div id="mailList26" style="display:grid;gap:10px"></div><div id="mailCompose26" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid #46616b"><h3 style="margin:0 0 9px;color:#ffe28a">👑 전체 플레이어에게 선물 보내기</h3><input id="mailTitle26" maxlength="40" placeholder="선물 제목" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c"><textarea id="mailBody26" maxlength="500" placeholder="선물 안내 내용을 적어줘" rows="4" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c;resize:vertical"></textarea><button id="mailSend26" style="width:100%;margin-top:7px;background:#8b6724;border-color:#ffd76a">🎁 모든 플레이어에게 보내기</button></div></div>';
+ document.body.append(box);
+ const $=id=>document.getElementById(id),status=$('mailStatus26'),list=$('mailList26');
+ let db=null,uid=null,latestId=null,unsub=null,opened=false,items=[];
+ const lastSeenKey='arenaMailLastSeen26';
+ function showDot(){const seen=localStorage.getItem(lastSeenKey)||'';dot.style.display=latestId&&latestId!==seen?'block':'none'}
+ function render(){
+  list.replaceChildren();
+  if(!items.length){const p=document.createElement('p');p.textContent='아직 도착한 우편이 없습니다.';p.style.color='#b8d0d9';list.append(p);return}
+  for(const item of items){
+   const card=document.createElement('article');card.style.cssText='padding:13px;border:1px solid #47636e;border-radius:10px;background:#091a24';
+   const h=document.createElement('b');h.textContent='🎁 '+(item.title||'선물 도착');h.style.color='#ffe28a';
+   const p=document.createElement('p');p.textContent=item.body||'';p.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 4px';
+   const small=document.createElement('small');small.textContent='전체 플레이어에게 보낸 우편';small.style.color='#9eb8c2';
+   card.append(h,p,small);list.append(card);
+  }
+ }
+ async function connect(){
+  const base='https://www.gstatic.com/firebasejs/11.10.0/';
+  const [appMod,authMod,fs]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+  const config={apiKey:"AIzaSyB3x1IgPMwsCDkNnRU5kMHxoz7nlHNIIs",authDomain:"mini-fight-arena.firebaseapp.com",projectId:"mini-fight-arena",appId:"1:55406257389:web:188570d0850b9ef35898e4"};
+  const app=appMod.getApps().length?appMod.getApp():appMod.initializeApp(config);
+  const auth=authMod.getAuth(app);await auth.authStateReady();const user=auth.currentUser||(await authMod.signInAnonymously(auth)).user;
+  uid=user.uid;db=fs.getFirestore(app);
+  if(uid===operatorUid)$('mailCompose26').style.display='block';
+  const q=fs.query(fs.collection(db,'mailBroadcasts'),fs.orderBy('createdAt','desc'),fs.limit(30));
+  unsub=fs.onSnapshot(q,snap=>{
+   items=snap.docs.map(d=>({id:d.id,...d.data()}));latestId=items[0]?.id||null;
+   render();showDot();status.textContent='전체 플레이어 공지 우편 · 최근 '+items.length+'개';
+   if(opened&&latestId){localStorage.setItem(lastSeenKey,latestId);showDot()}
+  },err=>{console.error('Mailbox listener:',err);status.textContent='우편함 연결 실패: '+(err.code||err.message)+' · Firestore 규칙을 확인해줘.'});
+  return fs;
+ }
+ btn.addEventListener('click',async()=>{box.style.display='flex';opened=true;if(latestId){localStorage.setItem(lastSeenKey,latestId);showDot()}if(!db){status.textContent='우편함 연결 중…';try{await connect()}catch(e){console.error(e);status.textContent='연결 실패: '+(e.code||e.message)}}});
+ $('mailClose26').onclick=()=>{box.style.display='none';opened=false};
+ box.addEventListener('click',e=>{if(e.target===box){box.style.display='none';opened=false}});
+ $('mailSend26').onclick=async()=>{
+  if(uid!==operatorUid||!db)return;
+  const title=$('mailTitle26').value.trim(),body=$('mailBody26').value.trim();
+  if(!title||!body){status.textContent='선물 제목과 안내 내용을 모두 입력해줘.';return}
+  const send=$('mailSend26');send.disabled=true;status.textContent='모든 플레이어에게 우편 보내는 중…';
+  try{
+   const fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+   await fs.addDoc(fs.collection(db,'mailBroadcasts'),{title,body,senderUid:uid,createdAt:fs.serverTimestamp()});
+   $('mailTitle26').value='';$('mailBody26').value='';status.textContent='전체 플레이어에게 우편을 보냈어!';
+  }catch(e){console.error('Mailbox send:',e);status.textContent='전송 실패: '+(e.code||e.message)+' · Firestore 규칙을 확인해줘.'}
+  finally{send.disabled=false}
+ };
+ window.addEventListener('beforeunload',()=>{if(unsub)unsub()});
+})();
+</script>
 <script>
 (()=>{
- const localBuild='20261222-live-reload-loop-fix-02';
+ const localBuild='20261222-global-mailbox-01';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
