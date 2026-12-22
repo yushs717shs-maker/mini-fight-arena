@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-mail-lp-claim-01 -->
+<!-- ARENA_BUILD:20261222-mail-lp-claim-fix-02 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -567,7 +567,7 @@ sync(Number(initialProfile.lp)||0);
        newScore=Math.min(100000,current+Number(item.rewardLP));
        const nick=(document.getElementById('nickname26')?.value||localStorage.getItem('arenaNick')||'플레이어').trim().slice(0,16)||'플레이어';
        tx.set(rankDoc,{nickname:nick,score:newScore});
-       tx.create(claimDoc,{uid,mailId:item.id,rewardLP:Number(item.rewardLP),claimedAt:fs.serverTimestamp()});
+       tx.set(claimDoc,{uid,mailId:item.id,rewardLP:Number(item.rewardLP),claimedAt:fs.serverTimestamp()});
       });
       try{const saved=JSON.parse(localStorage.getItem('arena5rank')||'{}');saved.lp=newScore;localStorage.setItem('arena5rank',JSON.stringify(saved))}catch(e){}
       claim.textContent='✅ 받음';claim.disabled=true;status.textContent='LP 300 지급 완료! 현재 LP: '+newScore;
@@ -629,7 +629,7 @@ sync(Number(initialProfile.lp)||0);
 </script>
 <script>
 (()=>{
- const localBuild='20261222-mail-lp-claim-01';
+ const localBuild='20261222-mail-lp-claim-fix-02';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
