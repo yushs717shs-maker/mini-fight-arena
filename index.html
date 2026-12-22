@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-mobile-install-guide-01 -->
+<!-- ARENA_BUILD:20261222-nickname-flicker-fix-01 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -63,9 +63,11 @@ const intro26=document.createElement('div');intro26.style.cssText='position:fixe
 const nick26=$('nickname26');try{nick26.value=localStorage.getItem('arenaNick')||''}catch(e){}
 const nickStartModal26=document.createElement('div');
 nickStartModal26.id='nickStartModal26';
-nickStartModal26.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(2,9,16,.88);display:flex;align-items:center;justify-content:center;padding:18px;color:#fff';
+nickStartModal26.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(2,9,16,.88);display:none;align-items:center;justify-content:center;padding:18px;color:#fff';
 nickStartModal26.innerHTML='<div style="width:min(420px,100%);padding:25px;background:#102631;border:2px solid #58bde9;border-radius:18px;box-shadow:0 15px 55px #000b;text-align:center"><div style="font-size:38px">🎮</div><h2 style="margin:8px 0 6px">닉네임을 설정하세요</h2><p style="color:#b6c9d0;font-size:13px">게임에서 사용할 닉네임을 정할 수 있어요.</p><input id="nickStartInput26" maxlength="16" placeholder="닉네임 입력" style="width:100%;padding:13px;margin:10px 0 14px;border-radius:9px;border:1px solid #6b9cac;background:#071923;color:white;font-size:16px"><div style="display:flex;gap:9px"><button id="nickStartSave26" style="flex:1;background:#1677a5;border-color:#65d4ff">저장하고 시작</button><button id="nickStartLater26" style="flex:1">다음에</button></div></div>';
-document.body.append(nickStartModal26);
+const nickStartHasName26=!!nick26.value.trim();
+let nickStartSkipped26=false;try{nickStartSkipped26=sessionStorage.getItem('nickStartSkipped26')==='1'}catch(e){}
+if(!nickStartHasName26&&!nickStartSkipped26){nickStartModal26.style.display='flex';document.body.append(nickStartModal26);}
 const settingsModal26=document.createElement('div');
 settingsModal26.id='settingsModal26';
 settingsModal26.style.cssText='position:fixed;inset:0;z-index:100001;background:rgba(2,9,16,.9);display:none;align-items:center;justify-content:center;padding:18px;color:#fff';
@@ -83,8 +85,8 @@ mobileInstallModal26.querySelector('#installGuideBack26').onclick=()=>{mobileIns
 mobileInstallModal26.querySelector('#installGuideClose26').onclick=()=>mobileInstallModal26.style.display='none';
 const nickStartInput26=nickStartModal26.querySelector('#nickStartInput26');
 nickStartInput26.value=nick26.value;
-nickStartModal26.querySelector('#nickStartSave26').onclick=()=>{const n=nickStartInput26.value.trim();if(!n){nickStartInput26.focus();return}const reserved=['운영자','제작자','관리자'].some(word=>n.toLowerCase().includes(word));if(reserved&&n!=='운영자'){alert('이 닉네임은 사용할 수 없습니다.');nickStartInput26.focus();return}nick26.value=n;try{localStorage.setItem('arenaNick',n)}catch(e){}nickStartModal26.remove()};
-nickStartModal26.querySelector('#nickStartLater26').onclick=()=>nickStartModal26.remove();
+nickStartModal26.querySelector('#nickStartSave26').onclick=()=>{const n=nickStartInput26.value.trim();if(!n){nickStartInput26.focus();return}const reserved=['운영자','제작자','관리자'].some(word=>n.toLowerCase().includes(word));if(reserved&&n!=='운영자'){alert('이 닉네임은 사용할 수 없습니다.');nickStartInput26.focus();return}nick26.value=n;try{localStorage.setItem('arenaNick',n)}catch(e){}try{sessionStorage.setItem('nickStartSkipped26','1')}catch(e){}nickStartModal26.remove()};
+nickStartModal26.querySelector('#nickStartLater26').onclick=()=>{try{sessionStorage.setItem('nickStartSkipped26','1')}catch(e){}nickStartModal26.remove()};
 nickStartInput26.addEventListener('keydown',e=>{if(e.key==='Enter')nickStartModal26.querySelector('#nickStartSave26').click()});
 let freeCam26=false,drag26=null,zoom31=1;
 function center26(x,y){camera.x=clamp(x-CW/(2*zoom31),0,VW-CW/zoom31);camera.y=clamp(y-CH/(2*zoom31),0,VH-CH/zoom31)}
