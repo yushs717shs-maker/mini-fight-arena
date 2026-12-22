@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-mail-lp-claim-fix-02 -->
+<!-- ARENA_BUILD:20261222-mail-lp-display-fix-03 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -53,6 +53,7 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>Math.max(a,Math.min
 function save(){localStorage.setItem('arena5rank',JSON.stringify(profile))}
 window.setArenaChallengerLP=()=>{profile.lp=Math.max(3600,Math.floor(Number(profile.lp)||0));save();showRank();return profile.lp};
 function showRank(){document.getElementById("wallet21").textContent="보유 골드: "+(profile.gold||0);let t=Math.min(9,Math.floor(profile.lp/400)),division=['IV','III','II','I'][Math.floor(profile.lp/100)%4];$('rankIcon').textContent=tiers[t][1];$('rankName').textContent=tiers[t][0]+(t<7?' '+division:'');$('lp').textContent=profile.lp+' LP';$('record').textContent=profile.w+'승 '+profile.l+'패';$('lpbar').style.width=(profile.lp%100)+'%';$('tiers').innerHTML=tiers.map(x=>'<div class="rankitem"><b>'+x[1]+' '+x[0]+'</b><span class="muted">랭크 단계</span></div>').join('');$('leader').textContent='나의 기록 · '+profile.w+'승 '+profile.l+'패 · '+profile.lp+' LP · 보유 골드 '+(profile.gold||0)}
+window.addEventListener('arenaLPClaimed',e=>{const n=Number(e.detail?.score);if(Number.isFinite(n)){profile.lp=n;save();showRank()}});
 function tab(which){$('play').classList.toggle('hidden',which!=='play');$('rank').classList.toggle('hidden',which!=='rank');$('playTab').classList.toggle('active',which==='play');$('rankTab').classList.toggle('active',which==='rank');if(which==='rank')showRank()}
 $('playTab').onclick=()=>tab('play');$('rankTab').onclick=()=>tab('rank');
 function portrait(c){let p=document.createElement('canvas');p.width=100;p.height=120;let g=p.getContext('2d');g.fillStyle='#0b1b26';g.fillRect(0,0,100,120);g.fillStyle=c.color;g.beginPath();g.arc(50,47,34,0,7);g.fill();g.fillStyle='#efd4b8';g.beginPath();g.ellipse(50,47,19,24,0,0,7);g.fill();g.fillStyle='#263746';g.beginPath();g.arc(50,42,21,Math.PI,Math.PI*2);g.fill();g.fillRect(30,39,40,6);g.fillStyle='#fff';g.fillRect(39,48,5,4);g.fillRect(57,48,5,4);g.fillStyle=c.color;g.beginPath();g.moveTo(18,119);g.lineTo(25,78);g.lineTo(75,78);g.lineTo(82,119);g.fill();g.font='26px sans-serif';g.textAlign='center';g.fillText(c.emoji,50,23);if(c.name==='샤코'){g.fillStyle='#a75bd0';g.beginPath();g.moveTo(29,39);g.lineTo(12,8);g.lineTo(49,25);g.lineTo(83,8);g.lineTo(71,39);g.fill();g.fillStyle='#e24b65';g.fillRect(34,43,32,8);g.fillStyle='#fff';g.fillRect(40,45,6,3);g.fillRect(55,45,6,3)}return p}
@@ -572,6 +573,7 @@ sync(Number(initialProfile.lp)||0);
       try{const saved=JSON.parse(localStorage.getItem('arena5rank')||'{}');saved.lp=newScore;localStorage.setItem('arena5rank',JSON.stringify(saved))}catch(e){}
       claim.textContent='✅ 받음';claim.disabled=true;status.textContent='LP 300 지급 완료! 현재 LP: '+newScore;
       window.dispatchEvent(new CustomEvent('arenaRankFinished',{detail:{score:newScore}}));
+      window.dispatchEvent(new CustomEvent('arenaLPClaimed',{detail:{score:newScore}}));
      }catch(e){
       if(String(e.message).includes('ALREADY_CLAIMED')){claim.textContent='이미 받음';status.textContent='이 우편의 보상은 이미 받았어.'}
       else{console.error('LP claim error:',e);status.textContent='받기 실패: '+(e.code||e.message)+' · Firestore 규칙을 확인해줘.';claim.disabled=false}
@@ -629,7 +631,7 @@ sync(Number(initialProfile.lp)||0);
 </script>
 <script>
 (()=>{
- const localBuild='20261222-mail-lp-claim-fix-02';
+ const localBuild='20261222-mail-lp-display-fix-03';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
