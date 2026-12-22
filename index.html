@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-private-gifts-01 -->
+<!-- ARENA_BUILD:20261222-gold-gifts-01 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -54,6 +54,7 @@ function save(){localStorage.setItem('arena5rank',JSON.stringify(profile))}
 window.setArenaChallengerLP=()=>{profile.lp=Math.max(3600,Math.floor(Number(profile.lp)||0));save();showRank();return profile.lp};
 function showRank(){document.getElementById("wallet21").textContent="보유 골드: "+(profile.gold||0);let t=Math.min(9,Math.floor(profile.lp/400)),division=['IV','III','II','I'][Math.floor(profile.lp/100)%4];$('rankIcon').textContent=tiers[t][1];$('rankName').textContent=tiers[t][0]+(t<7?' '+division:'');$('lp').textContent=profile.lp+' LP';$('record').textContent=profile.w+'승 '+profile.l+'패';$('lpbar').style.width=(profile.lp%100)+'%';$('tiers').innerHTML=tiers.map(x=>'<div class="rankitem"><b>'+x[1]+' '+x[0]+'</b><span class="muted">랭크 단계</span></div>').join('');$('leader').textContent='나의 기록 · '+profile.w+'승 '+profile.l+'패 · '+profile.lp+' LP · 보유 골드 '+(profile.gold||0)}
 window.addEventListener('arenaLPClaimed',e=>{const n=Number(e.detail?.score);if(Number.isFinite(n)){profile.lp=n;save();showRank()}});
+window.addEventListener('arenaGoldClaimed',e=>{const n=Number(e.detail?.gold);if(Number.isFinite(n)){profile.gold=n;if(game)game.gold=n;save();showRank();update()}});
 function tab(which){$('play').classList.toggle('hidden',which!=='play');$('rank').classList.toggle('hidden',which!=='rank');$('playTab').classList.toggle('active',which==='play');$('rankTab').classList.toggle('active',which==='rank');if(which==='rank')showRank()}
 $('playTab').onclick=()=>tab('play');$('rankTab').onclick=()=>tab('rank');
 function portrait(c){let p=document.createElement('canvas');p.width=100;p.height=120;let g=p.getContext('2d');g.fillStyle='#0b1b26';g.fillRect(0,0,100,120);g.fillStyle=c.color;g.beginPath();g.arc(50,47,34,0,7);g.fill();g.fillStyle='#efd4b8';g.beginPath();g.ellipse(50,47,19,24,0,0,7);g.fill();g.fillStyle='#263746';g.beginPath();g.arc(50,42,21,Math.PI,Math.PI*2);g.fill();g.fillRect(30,39,40,6);g.fillStyle='#fff';g.fillRect(39,48,5,4);g.fillRect(57,48,5,4);g.fillStyle=c.color;g.beginPath();g.moveTo(18,119);g.lineTo(25,78);g.lineTo(75,78);g.lineTo(82,119);g.fill();g.font='26px sans-serif';g.textAlign='center';g.fillText(c.emoji,50,23);if(c.name==='샤코'){g.fillStyle='#a75bd0';g.beginPath();g.moveTo(29,39);g.lineTo(12,8);g.lineTo(49,25);g.lineTo(83,8);g.lineTo(71,39);g.fill();g.fillStyle='#e24b65';g.fillRect(34,43,32,8);g.fillStyle='#fff';g.fillRect(40,45,6,3);g.fillRect(55,45,6,3)}return p}
@@ -539,7 +540,7 @@ sync(Number(initialProfile.lp)||0);
  const box=document.createElement('div');
  box.id='mailboxModal26';
  box.style.cssText='position:fixed;inset:0;z-index:100010;background:rgba(2,9,16,.92);display:none;align-items:center;justify-content:center;padding:16px;color:#fff';
- box.innerHTML='<div style="width:min(560px,100%);max-height:90vh;overflow:auto;padding:20px;background:#102631;border:2px solid #65bde0;border-radius:16px;box-shadow:0 15px 55px #000b"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0">📬 우편함</h2><button id="mailClose26">닫기</button></div><p id="mailStatus26" style="color:#b8d0d9;font-size:13px">우편함을 연결하는 중…</p><div id="mailList26" style="display:grid;gap:10px"></div><div id="mailCompose26" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid #46616b"><h3 style="margin:0 0 9px;color:#ffe28a">👑 선물 보내기</h3><label style="display:block;color:#c9dce4;font-size:13px;margin:6px 0">받는 사람</label><select id="mailRecipient26" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c"><option value="all">🌍 모든 플레이어</option></select><input id="mailTitle26" maxlength="40" placeholder="선물 제목" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c"><textarea id="mailBody26" maxlength="500" placeholder="선물 안내 내용을 적어줘" rows="4" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c;resize:vertical"></textarea><button id="mailSend26" style="width:100%;margin-top:7px;background:#8b6724;border-color:#ffd76a">🎁 선택한 대상에게 보내기</button><button id="mailSendLP60026" style="width:100%;margin-top:8px;background:#315b38;border-color:#8be0a0">🏆 선택한 대상에게 LP 600 지급 우편 보내기</button></div></div>';
+ box.innerHTML='<div style="width:min(560px,100%);max-height:90vh;overflow:auto;padding:20px;background:#102631;border:2px solid #65bde0;border-radius:16px;box-shadow:0 15px 55px #000b"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0">📬 우편함</h2><button id="mailClose26">닫기</button></div><p id="mailStatus26" style="color:#b8d0d9;font-size:13px">우편함을 연결하는 중…</p><div id="mailList26" style="display:grid;gap:10px"></div><div id="mailCompose26" style="display:none;margin-top:16px;padding-top:14px;border-top:1px solid #46616b"><h3 style="margin:0 0 9px;color:#ffe28a">👑 선물 보내기</h3><label style="display:block;color:#c9dce4;font-size:13px;margin:6px 0">받는 사람</label><select id="mailRecipient26" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c"><option value="all">🌍 모든 플레이어</option></select><input id="mailTitle26" maxlength="40" placeholder="선물 제목" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c"><textarea id="mailBody26" maxlength="500" placeholder="선물 안내 내용을 적어줘" rows="4" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c;resize:vertical"></textarea><input id="mailGold26" type="number" min="0" max="100000" step="1" placeholder="함께 보낼 골드 수량 (선택)" style="width:100%;padding:11px;margin:5px 0;border-radius:8px;background:#071923;color:white;border:1px solid #66818c"><button id="mailSend26" style="width:100%;margin-top:7px;background:#8b6724;border-color:#ffd76a">🎁 선택한 대상에게 보내기</button><button id="mailSendLP60026" style="width:100%;margin-top:8px;background:#315b38;border-color:#8be0a0">🏆 선택한 대상에게 LP 600 지급 우편 보내기</button></div></div>';
  document.body.append(box);
  const $=id=>document.getElementById(id),status=$('mailStatus26'),list=$('mailList26');
  let db=null,uid=null,latestId=null,unsub=null,opened=false,items=[];
@@ -555,8 +556,8 @@ sync(Number(initialProfile.lp)||0);
    const p=document.createElement('p');p.textContent=item.body||'';p.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 4px';
    const small=document.createElement('small');small.textContent=item.recipientUid&&item.recipientUid!=='all'?'나에게 온 개인 우편':'전체 플레이어에게 보낸 우편';small.style.color='#9eb8c2';
    card.append(h,p,small);
-   if(Number(item.rewardLP)>0){
-    const reward=document.createElement('div');reward.style.cssText='margin-top:10px;padding:10px;border-radius:9px;background:#203b2b;border:1px solid #6fc78b;color:#b9ffd0;font-weight:800';reward.textContent='🏆 보상: LP '+Number(item.rewardLP);
+   if(Number(item.rewardLP)>0||Number(item.rewardGold)>0){
+    const reward=document.createElement('div');reward.style.cssText='margin-top:10px;padding:10px;border-radius:9px;background:#203b2b;border:1px solid #6fc78b;color:#b9ffd0;font-weight:800';reward.textContent=(Number(item.rewardLP)>0?'🏆 LP '+Number(item.rewardLP)+' ':'')+(Number(item.rewardGold)>0?'🪙 골드 '+Number(item.rewardGold):'');
     const claim=document.createElement('button');claim.textContent='🎁 받기';claim.style.cssText='width:100%;margin-top:8px;background:#28643e;border-color:#8be0a0';
     const claimId=item.id+'_'+uid;
     claim.onclick=async()=>{
@@ -569,15 +570,15 @@ sync(Number(initialProfile.lp)||0);
       await fs.runTransaction(db,async tx=>{
        const prior=await tx.get(claimDoc);if(prior.exists())throw new Error('ALREADY_CLAIMED');
        const rankSnap=await tx.get(rankDoc),current=Math.max(0,Number(rankSnap.exists()?rankSnap.data().score:0)||0);
-       newScore=Math.min(100000,current+Number(item.rewardLP));
+       newScore=Math.min(100000,current+Number(item.rewardLP||0));
        const nick=(document.getElementById('nickname26')?.value||localStorage.getItem('arenaNick')||'플레이어').trim().slice(0,16)||'플레이어';
-       tx.set(rankDoc,{nickname:nick,score:newScore});
-       tx.set(claimDoc,{uid,mailId:item.id,rewardLP:Number(item.rewardLP),claimedAt:fs.serverTimestamp()});
+       if(Number(item.rewardLP)>0)tx.set(rankDoc,{nickname:nick,score:newScore});
+       tx.set(claimDoc,{uid,mailId:item.id,rewardLP:Number(item.rewardLP||0),rewardGold:Number(item.rewardGold||0),claimedAt:fs.serverTimestamp()});
       });
-      try{const saved=JSON.parse(localStorage.getItem('arena5rank')||'{}');saved.lp=newScore;localStorage.setItem('arena5rank',JSON.stringify(saved))}catch(e){}
-      claim.textContent='✅ 받음';claim.disabled=true;status.textContent='LP 보상 지급 완료! 현재 LP: '+newScore;
-      window.dispatchEvent(new CustomEvent('arenaRankFinished',{detail:{score:newScore}}));
-      window.dispatchEvent(new CustomEvent('arenaLPClaimed',{detail:{score:newScore}}));
+      let newGold=0;try{const saved=JSON.parse(localStorage.getItem('arena5rank')||'{}');if(Number(item.rewardLP)>0)saved.lp=newScore;saved.gold=Math.max(0,Number(saved.gold)||0)+Number(item.rewardGold||0);newGold=saved.gold;localStorage.setItem('arena5rank',JSON.stringify(saved))}catch(e){}
+      claim.textContent='✅ 받음';claim.disabled=true;status.textContent='보상 받기 완료! '+(Number(item.rewardLP)>0?'현재 LP: '+newScore+' ':'')+(Number(item.rewardGold)>0?'보유 골드: '+newGold:'');
+      if(Number(item.rewardLP)>0){window.dispatchEvent(new CustomEvent('arenaRankFinished',{detail:{score:newScore}}));window.dispatchEvent(new CustomEvent('arenaLPClaimed',{detail:{score:newScore}}))}
+      if(Number(item.rewardGold)>0)window.dispatchEvent(new CustomEvent('arenaGoldClaimed',{detail:{gold:newGold,amount:Number(item.rewardGold)}}));
      }catch(e){
       if(String(e.message).includes('ALREADY_CLAIMED')){claim.textContent='이미 받음';status.textContent='이 우편의 보상은 이미 받았어.'}
       else{console.error('LP claim error:',e);status.textContent='받기 실패: '+(e.code||e.message)+' · Firestore 규칙을 확인해줘.';claim.disabled=false}
@@ -625,13 +626,13 @@ sync(Number(initialProfile.lp)||0);
  };
  $('mailSend26').onclick=async()=>{
   if(!isOperatorUid(uid)||!db)return;
-  const title=$('mailTitle26').value.trim(),body=$('mailBody26').value.trim(),target=recipient.value;
+  const title=$('mailTitle26').value.trim(),body=$('mailBody26').value.trim(),target=recipient.value,rewardGold=Math.max(0,Math.min(100000,Math.floor(Number($('mailGold26').value)||0)));
   if(!title||!body){status.textContent='선물 제목과 안내 내용을 모두 입력해줘.';return}
   const send=$('mailSend26');send.disabled=true;status.textContent=target==='all'?'모든 플레이어에게 우편 보내는 중…':'선택한 플레이어에게 우편 보내는 중…';
   try{
    const fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
-   await fs.addDoc(fs.collection(db,'mailBroadcasts'),{title,body,recipientUid:target,senderUid:uid,createdAt:fs.serverTimestamp()});
-   $('mailTitle26').value='';$('mailBody26').value='';status.textContent=target==='all'?'전체 플레이어에게 우편을 보냈어!':'선택한 플레이어에게 개인 우편을 보냈어!';
+   await fs.addDoc(fs.collection(db,'mailBroadcasts'),{title,body,recipientUid:target,...(rewardGold>0?{rewardGold}:{}),senderUid:uid,createdAt:fs.serverTimestamp()});
+   $('mailTitle26').value='';$('mailBody26').value='';$('mailGold26').value='';status.textContent=target==='all'?'전체 플레이어에게 우편을 보냈어!':'선택한 플레이어에게 개인 우편을 보냈어!';
   }catch(e){console.error('Mailbox send:',e);status.textContent='전송 실패: '+(e.code||e.message)+' · Firestore 규칙을 확인해줘.'}
   finally{send.disabled=false}
  };
@@ -640,7 +641,7 @@ sync(Number(initialProfile.lp)||0);
 </script>
 <script>
 (()=>{
- const localBuild='20261222-private-gifts-01';
+ const localBuild='20261222-gold-gifts-01';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
