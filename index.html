@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-operator-02 -->
+<!-- ARENA_BUILD:20261222-operator-03 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -452,7 +452,7 @@ showRank();draw();requestAnimationFrame(loop);
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);let installPrompt;const installButton=document.createElement('button');installButton.textContent='📲 무료 앱 설치';installButton.style.cssText='padding:10px 16px;border-radius:10px;background:#e8c77d;color:#07131d;font-weight:bold';document.querySelector('header').appendChild(installButton);window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});installButton.onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else alert('Chrome 메뉴(⋮)에서 앱 설치 또는 홈 화면에 추가를 선택하세요. iPhone은 Safari 공유 메뉴에서 홈 화면에 추가를 선택하세요.');};window.addEventListener('appinstalled',()=>installButton.hidden=true);if(matchMedia('(display-mode: standalone)').matches)installButton.hidden=true;</script>
 <script type="module">
 const panel=document.createElement('div');panel.className='panel';
-panel.innerHTML='<h2>🌍 온라인 랭킹 TOP 50</h2><p class="muted">닉네임 옆에 현재 티어 문양이 표시됩니다.</p><p>참가하면 자동 생성된 게임 별명과 점수가 다른 참가자에게 공개됩니다. 실명은 사용하지 않습니다.</p><button id="joinRank38">랭킹 참가 / 새로고침</button> <button id="stopRank38">점수 공유 중지</button><p id="rankStatus38" role="status">아직 연결하지 않았습니다.</p><ol id="rankRows38"></ol>';
+panel.innerHTML='<h2>🌍 온라인 랭킹 TOP 50</h2><p class="muted">닉네임 옆에 현재 티어 문양이 표시됩니다.</p><p>참가하면 자동 생성된 게임 별명과 점수가 다른 참가자에게 공개됩니다. 실명은 사용하지 않습니다.</p><button id="joinRank38">랭킹 참가 / 새로고침</button> <button id="showUid38">내 계정 UID 확인</button> <button id="stopRank38">점수 공유 중지</button><p id="rankStatus38" role="status">아직 연결하지 않았습니다.</p><ol id="rankRows38"></ol>';
 document.getElementById('rank').append(panel);
 const status=document.getElementById('rankStatus38'),rows=document.getElementById('rankRows38'),join=document.getElementById('joinRank38');
 let enabled=true,api=null,busy=false,rerun=false,pendingScore;
@@ -492,6 +492,7 @@ join.onclick=()=>{let p={};try{p=JSON.parse(localStorage.getItem('arena5rank')||
 document.getElementById('stopRank38').onclick=()=>{enabled=false;localStorage.removeItem('rankShare38');status.textContent='앞으로 점수를 공유하지 않습니다. 기존 등록 기록은 관리자에게 삭제 요청할 수 있습니다.';rows.replaceChildren()};
 window.addEventListener('arenaRankFinished',e=>sync(Number(e.detail.score)));
 document.getElementById('rankTab').addEventListener('click',()=>sync());
+document.getElementById('showUid38').addEventListener('click',async()=>{const b=document.getElementById('showUid38');b.disabled=true;status.textContent='계정 확인 중…';try{const {uid}=await connect();status.textContent='내 계정 UID: '+uid+' (이 줄을 복사해서 보내줘)';}catch(e){status.textContent='UID 확인 실패: '+(e?.message||e);}finally{b.disabled=false;}});
 document.getElementById('nickname26').addEventListener('input',()=>{const field=document.getElementById('nickname26'),n=field.value.trim(),reserved=['운영자','제작자','관리자'].some(word=>n.toLowerCase().includes(word));if(reserved&&n!=='운영자'){field.setCustomValidity('이 닉네임은 운영자만 쓸수있습니다');field.reportValidity();status.textContent='이 닉네임은 운영자만 쓸수있습니다';return;}field.setCustomValidity('');if(n){localStorage.setItem('arenaNick',n);sync()}});
 let initialProfile={};try{initialProfile=JSON.parse(localStorage.getItem('arena5rank')||'{}')}catch(e){}
 sync(Number(initialProfile.lp)||0);
@@ -499,7 +500,7 @@ sync(Number(initialProfile.lp)||0);
 </script>
 <script>
 (()=>{
- const localBuild='20261222-operator-02';
+ const localBuild='20261222-operator-03';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
