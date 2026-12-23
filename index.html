@@ -1,4 +1,4 @@
-<!-- ARENA_BUILD:20261222-gold-gifts-01 -->
+<!-- ARENA_BUILD:20261223-mail-fix-01 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -603,9 +603,9 @@ sync(Number(initialProfile.lp)||0);
   recipient.innerHTML='<option value="all">🌍 모든 플레이어</option>';
   rankSnap.forEach(d=>{const data=d.data()||{};if(d.id===uid)return;const opt=document.createElement('option');opt.value=d.id;opt.textContent=(data.nickname||'이름 없는 플레이어')+' · '+d.id.slice(0,6);recipient.append(opt)});
   if([...recipient.options].some(o=>o.value===keep))recipient.value=keep;
-  const q=fs.query(fs.collection(db,'mailBroadcasts'),fs.where('recipientUid','in',['all',uid]),fs.orderBy('createdAt','desc'),fs.limit(50));
+  const q=fs.query(fs.collection(db,'mailBroadcasts'),fs.where('recipientUid','in',['all',uid]));
   unsub=fs.onSnapshot(q,snap=>{
-   items=snap.docs.map(d=>({id:d.id,...d.data()}));latestId=items[0]?.id||null;
+   items=snap.docs.map(d=>({id:d.id,...d.data()}));items.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));items=items.slice(0,50);latestId=items[0]?.id||null;
    render();showDot();status.textContent='내게 온 우편 및 전체 공지 · 최근 '+items.length+'개';
    if(opened&&latestId){localStorage.setItem(lastSeenKey,latestId);showDot()}
   },err=>{console.error('Mailbox listener:',err);status.textContent='우편함 연결 실패: '+(err.code||err.message)+' · Firestore 규칙을 확인해줘.'});
@@ -641,7 +641,7 @@ sync(Number(initialProfile.lp)||0);
 </script>
 <script>
 (()=>{
- const localBuild='20261222-gold-gifts-01';
+ const localBuild='20261223-mail-fix-01';
  let updateFound=false;
  const banner=document.createElement('div');
  banner.id='liveUpdateNotice';
